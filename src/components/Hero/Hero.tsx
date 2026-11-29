@@ -165,6 +165,7 @@ export function Hero({ active = true }: HeroProps) {
           {/* the wordmark, sitting across the frame's top-left edge */}
           <motion.h1
             className={styles.logo}
+            data-hero-logo=""
             style={js ? { y: logoY, opacity: logoOpacity } : undefined}
             aria-label="Mirvé portfolio"
           >

@@ -75,7 +75,6 @@
   .nowPlayingWrap {
     flex-shrink: 0;
     margin-left: 0;
-    padding-top: 0.5rem;
   }
 }
 
@@ -239,16 +238,103 @@
   }
 }
 
-/* phones and tablets (touch, no mouse): no live blur. Blurring whatever is behind the bar means re-blurring
-   the playing film underneath every single frame while scrolling, which a phone can't afford.
-   A near-solid black bar looks the same at that size and costs nothing. */
-@media (hover: none) and (pointer: coarse) {
-  .topBar {
-    background: rgba(0, 0, 0, 0.9);
+/* phones: one tidy row inside the bar. MIRVÉ on the left, the three links together on the right,
+   and the playlist button last, all on the same centre line, with the same inset at both edges. */
+@media (max-width: 834px) {
+  .navbar {
+    --bar-h: 56px;
+    --bar-inset: 16px;
+    --play-size: 32px;
   }
 
+  .topBar {
+    gap: 12px;
+    height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) calc(var(--bar-inset) + var(--play-size) + 18px) 0 var(--bar-inset);
+    background: rgba(0, 0, 0, 0.55);
+    border-bottom: 1px solid rgba(230, 216, 198, 0.08);
+  }
+
+  .barMark {
+    font-size: 14px;
+    letter-spacing: 0.24em;
+  }
+
+  .barLinks {
+    gap: 16px;
+  }
+
+  .barLink {
+    padding: 8px 0;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .barLink::after {
+    right: 0.16em;
+    bottom: 4px;
+  }
+
+  .nowPlayingWrap {
+    top: env(safe-area-inset-top, 0px);
+    right: var(--bar-inset);
+    height: var(--bar-h);
+  }
+}
+
+/* small phones: a little tighter still, so the row never runs into the button */
+@media (max-width: 359px) {
+  .navbar {
+    --bar-inset: 12px;
+  }
+
+  .barMark {
+    font-size: 12.5px;
+    letter-spacing: 0.2em;
+  }
+
+  .barLinks {
+    gap: 12px;
+  }
+
+  .barLink {
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* phones: small text reads too thin on a phone screen, so it goes up a weight step
+   (light 200/300 becomes 400, tiny 400 labels become 500, big light headings become 300) */
+@media (max-width: 834px) {
+  .barMark {
+    font-weight: 500;
+  }
+
+  .barRole {
+    font-weight: 500;
+  }
+
+  .barLink {
+    font-weight: 500;
+  }
+}
+
+/* touch screens (phones, iPads): the bar only slides. The blur stays switched on and the layer stays
+   built while the bar waits above the screen, so nothing has to be set up (no blur being turned on,
+   no fade) at the moment it starts moving: that set-up is what made it catch on iPhones. */
+@media (hover: none) and (pointer: coarse) {
+  .topBar,
   .topBar[data-shown] {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    opacity: 1;
+    visibility: visible;
+    -webkit-backdrop-filter: blur(16px) saturate(1.1);
+    backdrop-filter: blur(16px) saturate(1.1);
+    will-change: transform;
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* parked just above the screen, shadow and all, so no edge peeks in */
+  .topBar:not([data-shown]) {
+    transform: translateY(calc(-100% - 2px));
   }
 }

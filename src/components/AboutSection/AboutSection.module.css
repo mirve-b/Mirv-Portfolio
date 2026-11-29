@@ -708,3 +708,11 @@
     animation: none !important;
   }
 }
+
+/* phones: small text reads too thin on a phone screen, so it goes up a weight step
+   (light 200/300 becomes 400, tiny 400 labels become 500, big light headings become 300) */
+@media (max-width: 834px) {
+  .collageBubble {
+    font-weight: 400;
+  }
+}

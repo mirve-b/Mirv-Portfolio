@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { NowPlaying } from '../NowPlaying'
 import type { ExpertiseCategory } from '../../lib/pageNavigation'
-import { useLiteMedia } from '../../lib/useLiteMedia'
 import styles from './Navbar.module.css'
 
 type NavbarProps = {
@@ -18,11 +17,26 @@ const LINKS: { label: string; category: ExpertiseCategory }[] = [
   { label: 'Design', category: 'ui-ux' },
 ]
 
+/**
+ * How many px of scrolling ago the hero's MIRVÉ Portfolio wordmark left the screen (negative
+ * while it's still showing). On phones it simply scrolls off the top. On larger screens the hero
+ * is pinned and the wordmark fades out instead, gone at 40% of the hero's scroll.
+ */
+function wordmarkGoneBy(): number {
+  const logo = document.querySelector<HTMLElement>('[data-hero-logo]')
+  const hero = logo?.closest('section')
+  if (!logo || !hero) return window.scrollY - window.innerHeight * 0.35
+  if (hero.hasAttribute('data-still')) return -logo.getBoundingClientRect().bottom
+  const pin = hero.firstElementChild as HTMLElement | null
+  const travel = hero.offsetHeight - (pin?.offsetHeight ?? 0)
+  return -hero.getBoundingClientRect().top - travel * 0.4
+}
+
 export function Navbar({ isHome, activeCategory, onNavigateHome, onSelectCategory }: NavbarProps) {
-  // the top bar slides in once the hero wordmark has scrolled away. Always on off the home page,
-  // and on phones and low-powered devices, where the hero is still and the bar is there from the start
-  const lite = useLiteMedia()
-  const alwaysShown = !isHome || lite
+  // Off the home page the bar is always there. On the home page it glides down (slowly, on its own)
+  // the moment the MIRVÉ Portfolio wordmark is gone, and back up once it's showing again.
+  const alwaysShown = !isHome
+  const barRef = useRef<HTMLDivElement>(null)
   const [barShown, setBarShown] = useState(alwaysShown)
   useEffect(() => {
     if (alwaysShown) {
@@ -34,9 +48,15 @@ export function Navbar({ isHome, activeCategory, onNavigateHome, onSelectCategor
     let shown: boolean | null = null
     const update = () => {
       frame = 0
-      const next = window.scrollY > window.innerHeight * 0.35
+      const next = wordmarkGoneBy() > 0
       if (next === shown) return
       shown = next
+      // start the slide in this same frame, without waiting for React to re-render
+      const bar = barRef.current
+      if (bar) {
+        if (next) bar.setAttribute('data-shown', '')
+        else bar.removeAttribute('data-shown')
+      }
       setBarShown(next)
     }
     const onScroll = () => {
@@ -44,8 +64,10 @@ export function Navbar({ isHome, activeCategory, onNavigateHome, onSelectCategor
     }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
     return () => {
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
       window.cancelAnimationFrame(frame)
     }
   }, [alwaysShown])
@@ -64,7 +86,7 @@ export function Navbar({ isHome, activeCategory, onNavigateHome, onSelectCategor
 
   return (
     <header className={styles.navbar}>
-      <div className={styles.topBar} data-shown={barShown ? '' : undefined} aria-hidden={!barShown}>
+      <div ref={barRef} className={styles.topBar} data-shown={barShown ? '' : undefined} aria-hidden={!barShown}>
         <a href="/" className={styles.barBrand} onClick={handleBrandClick} tabIndex={barShown ? 0 : -1}>
           <span className={styles.barMark}>MIRVÉ</span>
           <span className={styles.barRule} aria-hidden="true" />

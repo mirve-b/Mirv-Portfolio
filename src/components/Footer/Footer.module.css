@@ -308,3 +308,19 @@
     justify-content: center;
   }
 }
+
+/* phones: small text reads too thin on a phone screen, so it goes up a weight step
+   (light 200/300 becomes 400, tiny 400 labels become 500, big light headings become 300) */
+@media (max-width: 834px) {
+  .email, .bottomBar, .toTop {
+    font-weight: 400;
+  }
+
+  .light {
+    font-weight: 300;
+  }
+
+  .label, .submit {
+    font-weight: 500;
+  }
+}
