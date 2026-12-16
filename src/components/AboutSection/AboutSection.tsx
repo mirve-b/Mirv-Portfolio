@@ -18,6 +18,9 @@ import { CollageBlackPage } from './CollageBlackPage'
 import { CollageOrchid } from './CollageOrchid'
 import styles from './AboutSection.module.css'
 
+/** How long the collage's intro takes to finish (the last piece, the bubble: 1.6s delay + 0.5s). */
+const INTRO_MS = 2100
+
 const SKILL_LINKS = [
   { id: 'art' as const, label: 'Art portfolio', image: artImg, className: styles.noteArt },
   { id: 'ui-ux' as const, label: 'UI and UX work', image: uiUxImg, className: styles.noteUiUx },
@@ -84,6 +87,10 @@ function SkillsCollage({ onSelectCategory, isHomeActive }: SkillsCollageProps) {
   // the pieces wait off-stage until the collage scrolls into view, then lay themselves down
   const reducedMotion = useReducedMotion()
   const [intro, setIntro] = useState<'wait' | 'play'>(() => (reducedMotion ? 'play' : 'wait'))
+  // the folder only answers hover/taps once every piece has landed (the intro's last piece, the
+  // bubble, finishes 2.1s in), so it can't spring open while the collage is still assembling
+  const introDone = useRef(reducedMotion)
+  const fileFrontRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
     const el = collageRef.current
@@ -101,9 +108,21 @@ function SkillsCollage({ onSelectCategory, isHomeActive }: SkillsCollageProps) {
   }, [])
 
   const openFolder = useCallback(() => {
+    if (!introDone.current) return
     openedAt.current = performance.now()
     setFolderPhase('open')
   }, [])
+
+  useEffect(() => {
+    if (intro !== 'play' || introDone.current) return
+    const timer = window.setTimeout(() => {
+      introDone.current = true
+      // the pointer may already be resting on the folder: open it now, as if it had just arrived
+      const front = fileFrontRef.current
+      if (!tapMode && front?.matches(':hover')) openFolder()
+    }, INTRO_MS)
+    return () => window.clearTimeout(timer)
+  }, [intro, tapMode, openFolder])
 
   const closeFolder = useCallback(() => {
     setFolderPhase((phase) => (phase === 'open' ? 'closing' : phase))
@@ -311,6 +330,7 @@ function SkillsCollage({ onSelectCategory, isHomeActive }: SkillsCollageProps) {
         </div>
 
         <img
+          ref={fileFrontRef}
           src={fileFrontImg}
           alt="Skills folder"
           className={tapClass(styles.fileFront)}

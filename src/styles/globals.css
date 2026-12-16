@@ -58,6 +58,11 @@ html {
   }
 }
 
+/* Lenis eases the scrolling itself, so the browser's own smooth scrolling must stay out of its way */
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
 body {
   min-height: 100svh;
   font-family: var(--font-body);

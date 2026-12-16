@@ -38,6 +38,7 @@ import {
   syncBrowserHistory,
 } from './lib/pageNavigation'
 import styles from './App.module.css'
+import { scrollPageTo } from './lib/smoothScroll'
 
 const ProjectGallery = lazy(() =>
   import('./components/ProjectGallery').then((m) => ({ default: m.ProjectGallery })),
@@ -295,7 +296,7 @@ function App() {
 
   const navigateHome = useCallback(() => {
     if (routeRef.current.type === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      scrollPageTo(0)
       return
     }
 
@@ -429,7 +430,7 @@ function App() {
   const isProject = route.type === 'project'
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' })
+    scrollPageTo(0, { immediate: true })
   }, [route])
 
   useLayoutEffect(() => {

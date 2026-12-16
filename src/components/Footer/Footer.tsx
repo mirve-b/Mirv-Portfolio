@@ -6,6 +6,7 @@ import { useReducedMotion } from '../../lib/useReducedMotion'
 import { ContactForm } from './ContactForm'
 import { CONTACT_EMAIL, SOCIAL_LINKS } from './constants'
 import styles from './Footer.module.css'
+import { scrollPageTo } from '../../lib/smoothScroll'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -70,7 +71,7 @@ export function Footer({
         <button
           type="button"
           className={styles.toTop}
-          onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })}
+          onClick={() => scrollPageTo(0, { immediate: reduced })}
         >
           Back to top ↑
         </button>

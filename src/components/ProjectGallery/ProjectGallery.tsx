@@ -8,6 +8,7 @@ import {
 } from '../../lib/spotifyPlayback'
 import { useMuteVideoOnSpotifyPlay } from '../../lib/useMuteVideoOnSpotifyPlay'
 import styles from './ProjectGallery.module.css'
+import { pauseSmoothScroll, resumeSmoothScroll } from '../../lib/smoothScroll'
 
 type ProjectGalleryProps = {
   project: PortfolioProject
@@ -220,10 +221,12 @@ function ArtworkLightbox({ src, onClose }: { src: string; onClose: () => void })
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    pauseSmoothScroll()
     window.addEventListener('keydown', onKey)
 
     return () => {
       document.body.style.overflow = previousOverflow
+      resumeSmoothScroll()
       window.removeEventListener('keydown', onKey)
     }
   }, [onClose])

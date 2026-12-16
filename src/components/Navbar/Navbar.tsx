@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import { NowPlaying } from '../NowPlaying'
 import type { ExpertiseCategory } from '../../lib/pageNavigation'
 import styles from './Navbar.module.css'
+import { scrollPageTo } from '../../lib/smoothScroll'
 
 type NavbarProps = {
   isHome: boolean
@@ -76,7 +77,7 @@ export function Navbar({ isHome, activeCategory, onNavigateHome, onSelectCategor
     (event: MouseEvent<HTMLAnchorElement>) => {
       event.preventDefault()
       if (isHome) {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        scrollPageTo(0)
         return
       }
       onNavigateHome()
@@ -101,7 +102,7 @@ export function Navbar({ isHome, activeCategory, onNavigateHome, onSelectCategor
               data-active={activeCategory === link.category ? '' : undefined}
               aria-current={activeCategory === link.category ? 'page' : undefined}
               onClick={() => {
-                if (activeCategory === link.category) window.scrollTo({ top: 0, behavior: 'smooth' })
+                if (activeCategory === link.category) scrollPageTo(0)
                 else onSelectCategory(link.category)
               }}
               tabIndex={barShown ? 0 : -1}
