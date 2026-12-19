@@ -111,7 +111,7 @@ const pages = []
 
 pages.push({
   path: '/',
-  title: 'MIRVÉ — Product Engineer & Illustrator',
+  title: 'MIRVÉ | Product Engineer & Illustrator',
   description: `MIRVÉ (${PERSON}). ${ROLE}. Portfolio of digital products, UI/UX design, and illustration.`,
   body: `<header>${nav()}<h1>MIRVÉ Portfolio</h1><p>${ROLE}</p>${INTRO.map((t) => `<p>${esc(t)}</p>`).join('')}</header><main>${EXPERTISE_TAB_ORDER.map((c) => categorySection(c)).join('')}${founder()}</main>${contact()}`,
 })
@@ -120,7 +120,7 @@ for (const cat of EXPERTISE_TAB_ORDER) {
   const c = CATEGORY[cat]
   pages.push({
     path: routeToPath({ type: 'expertise', category: cat }),
-    title: `${c.title} — MIRVÉ`,
+    title: `${c.title} | MIRVÉ`,
     description: c.blurb,
     body: `<header>${nav()}</header><main>${categorySection(cat, 'h1')}</main>${contact()}`,
   })
@@ -136,7 +136,7 @@ for (const p of PORTFOLIO_PROJECTS) {
     p.description ?? `${name}: ${tidy(p.subtitle)}. ${c.title} project by MIRVÉ (${PERSON}), ${ROLE}.`
   pages.push({
     path: routeToPath({ type: 'project', projectId: p.id }),
-    title: `${name} — ${tidy(p.subtitle)} — MIRVÉ`,
+    title: `${name} | MIRVÉ`,
     description,
     body: [
       `<header>${nav()}</header><main><article>`,
