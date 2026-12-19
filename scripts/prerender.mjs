@@ -104,7 +104,7 @@ const contact = () =>
   ).join('')}</ul></footer>`
 
 const founder = () =>
-  `<section><h2>Founder of <a href="https://mable.cc">MABLE Studio</a></h2><p>Design x code studio. Coming soon.</p></section>`
+  `<section><h2>Founder of <a href="https://mable.cc">MABLE Studio</a></h2><p>Design x code studio. Now booking Q1/Q2 projects.</p></section>`
 
 /** Every page: path, title, description, body. */
 const pages = []
@@ -249,7 +249,7 @@ await writeFile(
     ]),
     `## Studio`,
     ``,
-    `- [MABLE Studio](https://mable.cc): founder. A design x code studio (coming soon).`,
+    `- [MABLE Studio](https://mable.cc): founder. A design x code studio, now booking Q1/Q2 projects.`,
     ``,
     `## Contact`,
     ``,

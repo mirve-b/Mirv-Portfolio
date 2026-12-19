@@ -113,7 +113,7 @@ export function FounderSection() {
 
         <motion.div className={styles.text} style={js ? { y: textY, opacity: textOpacity } : undefined}>
           <p className={styles.label}>
-            <span>Coming soon</span>
+            <span>Now booking Q1/Q2 projects</span>
             <span>Founder of</span>
           </p>
           <h2 id="founder-heading" className={styles.heading}>
