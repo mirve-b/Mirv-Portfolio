@@ -1,0 +1,161 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css">
+<style>
+  /* KAEL BOT: the agent you talk to. Workspace from the case study film (home_screen.dart catalog view). */
+  .hside .nav { margin-top:62px; }
+  #title { position:absolute; left:44px; top:44px; font-family:"Avenir Next",Inter,sans-serif; font-size:28px; letter-spacing:.6px; color:rgba(255,255,255,.82); text-transform:uppercase; white-space:nowrap; }
+  #grid { position:absolute; left:44px; top:108px; width:1308px; height:775px; background:rgba(0,0,0,.15); border-radius:6px; overflow:hidden; }
+  #grid .cnt { position:absolute; left:20px; top:18px; font-size:13px; color:#9A9A9A; letter-spacing:.3px; }
+  #tiles { position:absolute; left:13px; top:40px; width:1284px; height:720px; }
+  .tile { position:absolute; width:421px; height:353px; border-radius:3px; overflow:hidden; background:#0b0b0b; }
+  .tile img { width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(.9) brightness(1.08); }
+  .tile .n { position:absolute; left:12px; top:10px; font-size:10px; letter-spacing:1.2px; color:rgba(255,255,255,.8); text-shadow:0 1px 8px rgba(0,0,0,.8); }
+  .tile .cap { position:absolute; left:18px; bottom:16px; font-size:13px; letter-spacing:.4px; color:#fff; text-shadow:0 1px 10px rgba(0,0,0,.8); opacity:0; }
+  .tile .cap small { display:block; font-size:9.5px; letter-spacing:1.3px; color:rgba(255,255,255,.6); margin-top:5px; }
+  .tile.lead { outline:2px solid rgba(255,255,255,.0); }
+  /* the bot's unprompted opinion */
+  #tip { position:absolute; right:126px; bottom:118px; width:290px; padding:13px 15px; border-radius:14px 14px 4px 14px; background:#1d1d1d; border:1px solid rgba(255,255,255,.08);
+         font-size:12.5px; line-height:18px; color:#ddd; box-shadow:0 14px 34px rgba(0,0,0,.5); opacity:0; z-index:41; }
+  #tip b { color:#fff; font-weight:600; }
+  /* chat panel */
+  #chat { position:absolute; right:30px; bottom:176px; width:450px; height:690px; border-radius:20px; background:rgba(18,18,18,.86); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,.08);
+          box-shadow:0 30px 70px rgba(0,0,0,.6); overflow:hidden; opacity:0; z-index:42; transform-origin:100% 100%; }
+  #chat .hd { display:flex; align-items:center; gap:14px; padding:18px 20px 14px; border-bottom:1px solid rgba(255,255,255,.06); }
+  #chat .hd .av { width:44px; height:44px; flex:none; }
+  #chat .hd b { display:block; font-size:13px; font-weight:700; letter-spacing:1.6px; }
+  #chat .hd small { display:block; font-size:10.5px; color:#8a8a8a; margin-top:4px; }
+  #chat .hd .on { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:9px; letter-spacing:1.3px; color:#9a9a9a; }
+  #chat .hd .on i { width:6px; height:6px; border-radius:50%; background:#B71C1C; }
+  #chat .tr { display:flex; gap:18px; padding:10px 20px; border-bottom:1px solid rgba(255,255,255,.06); font-size:9.5px; letter-spacing:1px; color:#6f6f6f; }
+  #chat .tr span b { color:#bdbdbd; font-weight:500; }
+  #msgs { position:absolute; left:0; right:0; top:118px; bottom:76px; padding:18px 20px; display:flex; flex-direction:column; gap:10px; }
+  .m { max-width:340px; padding:11px 14px; border-radius:14px; font-size:12.5px; line-height:18.5px; opacity:0; }
+  .m.bot { align-self:flex-start; padding:2px 0; color:#d6d6d6; }
+  .m.me { align-self:flex-end; background:#2c2c2c; color:#fff; border-top-right-radius:4px; }
+  .m b { color:#fff; font-weight:600; }
+  .dots { display:flex; gap:5px; padding:4px 2px; } .dots i { width:6px; height:6px; border-radius:50%; background:#8a8a8a; }
+  .act { align-self:flex-start; width:340px; display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); opacity:0; }
+  .act img { width:46px; height:34px; border-radius:5px; object-fit:cover; filter:grayscale(1) contrast(.9) brightness(1.08); }
+  .act .doc { width:46px; height:34px; border-radius:5px; background:#e9e6e1; padding:5px 6px; }
+  .act .doc u { display:block; height:2px; background:#bcb8b2; margin-bottom:3px; } .act .doc u:first-child { width:60%; background:#555; }
+  .act b { display:block; font-size:9px; letter-spacing:1.2px; color:#8a8a8a; font-weight:500; } .act span { display:block; font-size:12px; color:#fff; margin-top:3px; }
+  .act em { margin-left:auto; font-style:normal; font-size:9.5px; letter-spacing:1.2px; color:#fff; padding:6px 10px; border-radius:8px; border:1px solid rgba(255,255,255,.18); }
+  #inp { position:absolute; left:16px; right:16px; bottom:16px; height:46px; border-radius:14px; background:#1d1d1d; border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; padding:0 8px 0 14px; }
+  #inp .tx { flex:1; font-size:12.5px; color:#fff; white-space:nowrap; overflow:hidden; } #inp .ph { color:#6a6a6a; }
+  #inp .caret { display:inline-block; width:1px; height:15px; background:#fff; margin-left:1px; vertical-align:-3px; }
+  #send { width:32px; height:32px; border-radius:10px; background:#B71C1C; display:grid; place-items:center; }
+</style></head>
+<body>
+<div id="app">
+  <div id="ws"><img src="img/arch/portrait.jpg"></div>
+  <div class="hside">
+    <div class="who"><div class="av"><img src="img/arch/avatar.jpg"></div><div><b>ELIAS HART</b><small>Architect</small></div></div>
+    <div class="nav">
+      <div class="hitem">CANVAS</div>
+      <div class="hitem sel">CATALOG <i class="chev"></i></div>
+      <div class="hsub sel">Concrete Nocturne</div>
+      <div class="hitem">PORTFOLIO</div>
+    </div>
+    <div class="mode"></div>
+  </div>
+  <div class="tabs"><div class="tab home" style="color:#9A9A9A">Project Catalog</div><div class="tab sel home">Concrete Nocturne <i class="x"></i></div></div>
+  <div class="hcanvas" id="canvas">
+    <div id="title">CONCRETE NOCTURNE</div>
+    <div id="grid"><div class="cnt" id="cnt">6 images</div>
+      <div id="tiles">
+        <div class="tile" id="t0"><img src="img/brut/c0.jpg"><div class="n">01</div><div class="cap">Night facade<small>FROM THE PLAZA</small></div></div>
+        <div class="tile" id="t1"><img src="img/brut/c1.jpg"><div class="n">02</div><div class="cap">Undercroft<small>LIGHT SHAFT</small></div></div>
+        <div class="tile" id="t2"><img src="img/brut/c2.jpg"><div class="n">03</div><div class="cap">Public stair<small>PROCESSION</small></div></div>
+        <div class="tile" id="t3"><img src="img/brut/c3.jpg"><div class="n">04</div><div class="cap">Light slot<small>THE FINS AT NIGHT</small></div></div>
+        <div class="tile" id="t4"><img src="img/brut/c4.jpg"><div class="n">05</div><div class="cap">Sunken court<small>COURTYARD</small></div></div>
+        <div class="tile" id="t5"><img src="img/brut/c5.jpg"><div class="n">06</div><div class="cap">South elevation<small>DUSK</small></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="tip"><b>04</b> is your strongest shot, and it's buried. I'd lead with it.</div>
+  <div id="chat">
+    <div class="hd"><div class="av" id="cav"></div><div><b>KAEL BOT</b><small>Your agent · a mini Elias</small></div><div class="on"><i></i>TRAINED ON YOU</div></div>
+    <div class="tr"><span><b>42</b> PROJECTS</span><span><b>18</b> APPLICATIONS</span><span>TASTE <b>BRUTALIST · NIGHT</b></span></div>
+    <div id="msgs">
+      <div class="m bot" id="m0">Your strongest shot is <b>04</b>, the light slot at night. You're leading with a weaker frame.</div>
+      <div class="m bot" id="m1">Recruiters spend about 6 seconds on a project. Want me to fix the order and pitch it?</div>
+      <div class="m me" id="m2">Yes. Pitch it for the Atelier Nord role.</div>
+      <div class="m bot" id="m3"><div class="dots"><i></i><i></i><i></i></div><div class="tx">Done. <b>04</b> leads now. I wrote the case study around light and civic life, the way Atelier Nord talks about its work.</div></div>
+      <div class="act" id="a0"><img src="img/brut/c3.jpg"><div><b>CASE STUDY</b><span>Concrete Nocturne · 7 sections</span></div><em>OPEN</em></div>
+      <div class="act" id="a1"><div class="doc"><u></u><u></u><u></u><u></u></div><div><b>TAILORED CV</b><span>Atelier Nord · 93% match</span></div><em>OPEN</em></div>
+    </div>
+    <div id="inp"><div class="tx" id="itx"></div><div id="send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div>
+  </div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, back, lerp, clamp, $, $$, box, shift, union, fit, WIDE, press, typed, typeEnd } = KAEL;
+const ASK = 'Yes. Pitch it for the Atelier Nord role.';
+const T = { tip: 1.0, open: 3.6 };
+T.m0 = T.open + .45; T.m1 = T.m0 + 1.5; T.inp = T.m1 + 1.7;
+T.typed = typeEnd(ASK, T.inp + .3, 19); T.send = T.typed + .45;
+T.think = T.send + .35; T.reply = T.think + 1.3; T.swap = T.reply + .3; T.a0 = T.reply + 1.4; T.a1 = T.a0 + .45;
+T.end = T.a1 + 3.2;
+// one hero, two stacked beside it, three across the bottom
+const SLOT = [[0, 0, 846, 470], [856, 0, 428, 230], [856, 240, 428, 230], [0, 480, 421, 240], [431, 480, 421, 240], [862, 480, 422, 240]];
+
+window.FILM = {
+  duration: T.end,
+  botInApp: true,
+  cursorStart: { x: 1150, y: 880 },
+  measure() { $('#chat').style.opacity = 1; $('#cav').innerHTML = KAELCAT.svg(44); },
+  reset() { $('#chat').style.opacity = 0; },
+  beats() {
+    const bot = box('#kbot'), ch = box('#chat');
+    const inp = box('#inp'), sd = box('#send');
+    const CH = fit(ch, { pad: 70, max: 1.22 });
+    const TL = fit(union(box('#grid'), ch), { pad: 20, max: 1.08 });
+    return [
+      { t: 0, shot: WIDE },
+      { t: T.open, act: 'click', shot: WIDE, cursor: { x: bot.cx - 4, y: bot.cy + 6 } },
+      { t: T.m0 + .2, shot: CH },
+      { t: T.inp, act: 'click', shot: CH, cursor: { x: inp.x + 120, y: inp.cy + 4 } },
+      { t: T.send, act: 'click', shot: CH, cursor: { x: sd.cx + 3, y: sd.cy + 3 } },
+      { t: T.swap + .1, shot: WIDE, cursor: { x: 1150, y: 990 }, travel: 1.2 },
+      { t: T.a0 + .2, shot: CH },
+    ];
+  },
+  cursorOpacity: (t) => (t > T.a0 ? 1 - p(t, T.a0, T.a0 + .4) : 1),
+  scene(t) {
+
+    // tiles: 04 swaps up into the lead spot when the agent acts
+    const sw = eio(p(t, T.swap, T.swap + .9));
+    [0, 1, 2, 3, 4, 5].forEach((i) => {
+      const from = SLOT[i], to = SLOT[i === 3 ? 0 : i === 0 ? 3 : i];
+      const r = from.map((v, k) => lerp(v, to[k], sw)), el = $('#t' + i);
+      el.style.left = r[0] + 'px'; el.style.top = r[1] + 'px'; el.style.width = r[2] + 'px'; el.style.height = r[3] + 'px';
+      el.style.zIndex = i === 3 ? 2 : 1;
+      el.style.boxShadow = i === 3 && sw > 0 && sw < 1 ? '0 24px 50px rgba(0,0,0,.6)' : 'none';
+      const hero = i === 0 ? 1 - sw : i === 3 ? sw : 0;
+      el.querySelector('.cap').style.opacity = hero; });
+    $('#cnt').textContent = t < T.swap + .4 ? '6 images' : '6 images · reordered by KAEL BOT';
+    // the unprompted opinion, then the chat
+    const tu = back(p(t, T.tip, T.tip + .35)) * (1 - p(t, T.open - .1, T.open + .15));
+    $('#tip').style.opacity = Math.min(1, tu); $('#tip').style.transform = `translateY(${(1 - Math.min(1, tu)) * 8}px) scale(${.96 + .04 * Math.min(1, tu)})`;
+    $('#kbot').style.scale = 1 - press(t, T.open) * .12;
+
+    const cu = eo(p(t, T.open + .02, T.open + .38));
+    $('#chat').style.opacity = cu; $('#chat').style.transform = `translateY(${(1 - cu) * 18}px) scale(${.94 + .06 * cu})`;
+    const show = (q, t0) => { const u = eo(p(t, t0, t0 + .3)); $(q).style.opacity = u; $(q).style.transform = `translateY(${(1 - u) * 8}px)`; };
+    show('#m0', T.m0); show('#m1', T.m1); show('#m2', T.send + .05); show('#m3', T.think); show('#a0', T.a0); show('#a1', T.a1);
+    const thinking = t < T.reply;
+    $('#m3 .dots').style.display = thinking ? 'flex' : 'none'; $('#m3 .tx').style.display = thinking ? 'none' : 'block';
+    $$('#m3 .dots i').forEach((d, i) => { d.style.opacity = .35 + .65 * Math.max(0, Math.sin((t * 6) - i * .9)); });
+    // typing the ask
+    const tx = typed(ASK, T.inp + .3, t, 19), on = t > T.inp - .05 && t < T.send;
+    const caret = on && Math.floor(t * 2.4) % 2 === 0 ? '<span class="caret"></span>' : '';
+    $('#itx').innerHTML = t < T.inp + .3 || t >= T.send ? '<span class="ph">Ask your agent anything…</span>' : tx + caret;
+    $('#send').style.transform = `scale(${1 - press(t, T.send) * .12})`;
+  },
+};
+KAEL.start();
+</script>
+</body></html>

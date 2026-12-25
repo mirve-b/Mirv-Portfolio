@@ -1,0 +1,179 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css">
+<style>
+  .head { display:flex; align-items:flex-start; }
+  .head > div:first-child { flex:1; }
+  .row2 { display:flex; gap:16px; }
+  .row2 > * { flex:1; }
+  .cbrow { display:flex; align-items:center; gap:22px; height:46px; padding-left:8px; }
+  .cbrow span { font-size:12px; font-weight:300; color:#9A9A9A; }
+  .save { text-align:right; font-size:11px; font-weight:300; color:#9A9A9A; padding:14px 12px 2px; }
+  .empty { position:absolute; left:0; right:0; top:330px; text-align:center; }
+  .empty div { font-size:13px; font-weight:300; color:rgba(154,154,154,.45); }
+  .empty span { display:inline-block; margin-top:16px; padding:12px 24px; border:1px solid rgba(154,154,154,.35); font-size:11px; font-weight:300; letter-spacing:1.2px; color:#9A9A9A; }
+  #desc .v { line-height:19.5px; min-height:97px; }
+  .sec { position:absolute; left:0; right:0; top:0; }
+  .fld.off .lb, .fld.off .v { opacity:.4; }
+</style></head>
+<body>
+<div id="app">
+  <div class="cvside">
+    <div class="av"><img src="img/arch/avatar.jpg"></div>
+    <div class="nm">ELIAS HART</div>
+    <div class="nav">
+      <div class="item">PROFILE</div><div class="item sel" id="n-exp">EXPERIENCE</div><div class="item">PROJECTS</div>
+      <div class="item">SKILLS</div><div class="item" id="n-edu">EDUCATION</div><div class="item">CERTIFICATIONS</div>
+    </div>
+    <div class="div"></div>
+    <div class="item act">JOB MATCH</div><div class="item act">PREVIEW ATS CV</div><div class="item act">EXPORT CV</div>
+  </div>
+  <div class="tabs"><span class="lead">CV</span><div class="tab">PROFILE <i class="x"></i></div><div class="tab sel" id="t-exp">EXPERIENCE <i class="x"></i></div><div class="tab" id="t-edu">EDUCATION <i class="x"></i></div><i class="x exit"></i></div>
+
+  <div class="cvcanvas"><div class="inner">
+    <!-- experience -->
+    <div class="sec" id="exp">
+      <div class="head"><div><div class="h" style="font-size:16px">EXPERIENCE</div><div class="sub6">Add work history with dates and bullet-style descriptions.</div></div>
+        <div class="addbtn"><span style="font-size:15px;line-height:10px">+</span> ADD</div></div>
+      <div class="empty" id="empty"><div>No experience added yet.</div><span id="addfirst">ADD FIRST ENTRY</span></div>
+      <div class="card" id="excard" style="margin-top:16px">
+        <div class="top"><span>EXPERIENCE 1</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div class="fld" id="f-title"><div class="lb">Job Title</div><div class="v"></div></div>
+        <div class="fld" id="f-co"><div class="lb">Company</div><div class="v"></div></div>
+        <div class="fld" id="f-loc"><div class="lb">Location</div><div class="v"></div></div>
+        <div class="row2"><div class="fld" id="f-start"><div class="lb">Start (e.g. Jan 2022)</div><div class="v"></div></div>
+          <div class="fld" id="f-end"><div class="lb">End (e.g. Dec 2024)</div><div class="v"></div></div></div>
+        <div class="cbrow" id="cb"><div class="check" id="check"></div><span>I currently work here</span></div>
+        <div class="fld" id="desc"><div class="lb">Description / achievements</div><div class="v"></div></div>
+        <div class="save"><span id="save">SAVE</span></div>
+      </div>
+    </div>
+    <!-- education -->
+    <div class="sec" id="edu">
+      <div class="head"><div><div class="h" style="font-size:16px">EDUCATION</div><div class="sub6">Onboarding education data is imported automatically.</div></div>
+        <div class="addbtn" id="eduadd"><span style="font-size:15px;line-height:10px">+</span> ADD</div></div>
+      <div class="card" id="ed1">
+        <div class="top"><span>EDUCATION 1</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div class="fld"><div class="lb">Level (e.g. Undergraduate)</div><div class="v">Postgraduate</div></div>
+        <div class="fld"><div class="lb">Field of Study</div><div class="v">M.Arch Architecture</div></div>
+        <div class="fld"><div class="lb">Institution</div><div class="v">The Bartlett, UCL</div></div>
+        <div class="row2"><div class="fld"><div class="lb">Graduation Year</div><div class="v">JUNE 2024</div></div><div class="fld"><div class="lb">GPA (optional)</div><div class="v">Distinction</div></div></div>
+        <div class="fld"><div class="lb">Honors / Awards (optional)</div><div class="v"></div></div>
+      </div>
+      <div class="card" id="ed2">
+        <div class="top"><span>EDUCATION 2</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div class="fld" id="e-lv"><div class="lb">Level (e.g. Undergraduate)</div><div class="v"></div></div>
+        <div class="fld" id="e-fs"><div class="lb">Field of Study</div><div class="v"></div></div>
+        <div class="fld" id="e-in"><div class="lb">Institution</div><div class="v"></div></div>
+        <div class="row2"><div class="fld" id="e-yr"><div class="lb">Graduation Year</div><div class="v"></div></div><div class="fld" id="e-gpa"><div class="lb">GPA (optional)</div><div class="v"></div></div></div>
+        <div class="fld" id="e-hn"><div class="lb">Honors / Awards (optional)</div><div class="v"></div></div>
+      </div>
+    </div>
+  </div></div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <svg id="ibeam" viewBox="0 0 10 18"><path d="M2 1h2.2c.5 0 .8.4.8.8M8 1H5.8c-.5 0-.8.4-.8.8v14.4c0 .4.3.8.8.8H8M2 17h2.2c.5 0 .8-.4.8-.8" fill="none" stroke="#fff" stroke-width="1.3"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, lerp, $, $$, box, shift, union, fit, WIDE, press, typed, typeEnd } = KAEL;
+
+// what gets typed, and when (each field starts when the previous one finishes, like tabbing through)
+const EXP = [['#f-title', 'Architectural Designer'], ['#f-co', 'Foster & Lowe Studio'], ['#f-loc', 'London'], ['#f-start', 'SEP 2024']];
+const DESC = 'Led concept design for a 4,200 m² brutalist cultural centre\nCompetition scheme awarded 1st place in an international open call\nCoordinated BIM models across 3 consultant teams';
+const EDU = [['#e-lv', 'Undergraduate'], ['#e-fs', 'BA Architecture'], ['#e-in', 'University of Westminster'], ['#e-yr', '2021'], ['#e-gpa', 'First Class']];
+const T = { addFirst: 2.1, title: 3.0, check: 0, desc: 0, save: 0, navEdu: 0, eduAdd: 0, edu: 0, end: 0 };
+const TY = [];   // [selector, text, start, end]
+(() => {
+  let t = T.title + .25;
+  EXP.forEach(([s, txt]) => { const e = typeEnd(txt, t, 30); TY.push([s, txt, t, e]); t = e + .22; });
+  T.check = t + .5;
+  T.desc = T.check + 1.0;
+  const d0 = T.desc + .25, d1 = typeEnd(DESC, d0, 44); TY.push(['#desc', DESC, d0, d1]);
+  T.save = d1 + .6;
+  T.navEdu = T.save + 1.1;
+  T.eduAdd = T.navEdu + 1.4;
+  T.edu = T.eduAdd + 1.0;
+  t = T.edu + .25;
+  EDU.forEach(([s, txt]) => { const e = typeEnd(txt, t, 30); TY.push([s, txt, t, e]); t = e + .22; });
+  T.end = t;
+})();
+
+window.FILM = {
+  duration: T.end + 1.8,
+  cursorStart: { x: 1300, y: 860 },
+  measure() { ['#excard', '#edu', '#ed2', '#exp'].forEach((q) => { $(q).style.display = 'block'; $(q).style.visibility = 'hidden'; }); },
+  reset() { ['#excard', '#edu', '#ed2', '#exp'].forEach((q) => { $(q).style.visibility = ''; }); },
+  beats() {
+    const af = box('#addfirst'), card = box('#excard');
+    const f4 = union(box('#f-title'), box('#f-start'));
+    const cb = box('#cb'), ds = box('#desc'), sv = box('#save');
+    const ne = box('#n-edu'), te = box('#t-edu'), add = box('#eduadd'), ed2 = box('#ed2');
+    const fieldPt = (s) => { const b = box(s); return { x: b.x + 260, y: b.y + 30 }; };
+    const CARD = fit(union(f4, cb, ds, sv), { pad: 50 }), EDU = fit(union(box('#ed1'), ed2, add), { pad: 40 });
+    return [
+      { t: 0, shot: WIDE },
+      // empty state: click add first entry
+      { t: T.addFirst, act: 'click', shot: WIDE, cursor: { x: af.cx + 6, y: af.cy + 3 } },
+      // the card appears and the first four fields fill in: frame those fields
+      { t: T.title, act: 'click', shot: CARD, cursor: fieldPt('#f-title') },
+      // tick "I currently work here": the end date greys out beside it
+      { t: T.check, act: 'click', shot: CARD, cursor: { x: box('#check').cx + 3, y: box('#check').cy + 3 } },
+      // the achievements are typed: frame the description
+      { t: T.desc, act: 'click', shot: CARD, cursor: { x: ds.x + 700, y: ds.y + 60 } },
+      // save
+      { t: T.save, act: 'click', shot: CARD, cursor: { x: sv.cx + 3, y: sv.cy + 3 } },
+      // open education from the sidebar: frame the nav and the new tab together
+      { t: T.navEdu, act: 'click', shot: WIDE, cursor: { x: ne.x + 60, y: ne.cy + 2 } },
+      // the imported education shows; add a second entry
+      { t: T.eduAdd, act: 'click', shot: EDU, cursor: { x: add.cx + 4, y: add.cy + 3 } },
+      // fill the new entry
+      { t: T.edu, act: 'click', shot: EDU, cursor: fieldPt('#e-lv') },
+      // finished: both entries
+      { t: T.end + .9, shot: EDU },
+    ];
+  },
+  ibeam: (t) => (t > T.title - .1 && t < T.check - .5) || (t > T.desc - .1 && t < T.save - .4) || (t > T.edu - .1 && t < T.end + .2),
+  scene(t) {
+    const onEdu = t >= T.navEdu;
+    $('#exp').style.display = onEdu ? 'none' : 'block';
+    $('#edu').style.display = onEdu ? 'block' : 'none';
+    $('#n-exp').classList.toggle('sel', !onEdu); $('#n-edu').classList.toggle('sel', onEdu);
+    $('#t-exp').classList.toggle('sel', !onEdu); $('#t-edu').classList.toggle('sel', onEdu);
+    $('#t-edu').style.display = onEdu ? 'flex' : 'none';
+    $('#n-edu').style.transform = `scale(${1 - press(t, T.navEdu) * .05})`;
+
+    // empty state → the first card
+    const added = t >= T.addFirst + .05;
+    $('#empty').style.display = added ? 'none' : 'block';
+    $('#addfirst').style.transform = `scale(${1 - press(t, T.addFirst) * .06})`;
+    $('#excard').style.display = added ? 'block' : 'none';
+    const ci = eo(p(t, T.addFirst + .05, T.addFirst + .4));
+    $('#excard').style.opacity = ci; $('#excard').style.transform = `translateY(${(1 - ci) * 12}px)`;
+
+    // typing, with the floating label and the focus underline of a Flutter TextField
+    TY.forEach(([s, txt, t0, t1], i) => {
+      const el = $(s), v = el.querySelector('.v');
+      const focus = t >= t0 - .25 && t < t1 + .3;
+      const txt2 = typed(txt, t0, t, s === '#desc' ? 44 : 30);
+      v.innerHTML = txt2.replace(/</g, '&lt;') + (focus && Math.floor(t * 2) % 2 === 0 ? '<span class="caret"></span>' : '');
+      el.classList.toggle('on', focus);
+    });
+    // end date greys out once "currently work here" is ticked
+    const ticked = t >= T.check;
+    $('#check').classList.toggle('on', ticked);
+    $('#check').style.transform = `scale(${1 - press(t, T.check) * .15})`;
+    $('#f-end').classList.toggle('off', ticked);
+    $('#save').style.color = t > T.save - .3 && t < T.save + .4 ? '#fff' : '';
+
+    // education: the second card appears on add
+    const e2 = t >= T.eduAdd + .05;
+    $('#ed2').style.display = e2 ? 'block' : 'none';
+    const ei = eo(p(t, T.eduAdd + .05, T.eduAdd + .4));
+    $('#ed2').style.opacity = ei; $('#ed2').style.transform = `translateY(${(1 - ei) * 12}px)`;
+    $('#eduadd').style.transform = `scale(${1 - press(t, T.eduAdd) * .06})`;
+  },
+};
+KAEL.start();
+</script>
+</body></html>

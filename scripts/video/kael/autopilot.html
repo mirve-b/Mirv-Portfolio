@@ -1,0 +1,221 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css">
+<style>
+  .pad { position:absolute; left:40px; top:34px; right:40px; bottom:34px; }
+  .hd2 { display:flex; align-items:flex-end; }
+  .hd2 h3 { font-size:15px; font-weight:400; letter-spacing:1.4px; color:#cfcfcf; }
+  .hd2 .sub6 { margin-top:6px; }
+  #clock { margin-left:auto; text-align:right; }
+  #clock b { font-size:34px; font-weight:300; letter-spacing:1px; font-variant-numeric:tabular-nums; }
+  #clock small { display:block; font-size:9.5px; letter-spacing:1.5px; color:#8a8a8a; margin-top:4px; }
+  #clock svg { vertical-align:-4px; margin-right:10px; }
+  .accs { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:30px; }
+  .acc { background:#000; border:1px solid rgba(154,154,154,.18); border-radius:14px; padding:16px; display:flex; align-items:center; gap:12px; }
+  .acc .lg { width:38px; height:38px; border-radius:10px; background:#1c1c1c; border:1px solid rgba(154,154,154,.22); color:#b8b8b8; display:grid; place-items:center; font-weight:700; font-size:14px; flex:none; }
+  .acc b { display:block; font-size:12.5px; font-weight:500; }
+  .acc small { display:block; font-size:9.5px; color:#8a8a8a; margin-top:4px; letter-spacing:.3px; }
+  .acc .st { margin-left:auto; font-size:9px; letter-spacing:1.2px; padding:6px 9px; border-radius:20px; border:1px solid rgba(154,154,154,.3); color:#9a9a9a; white-space:nowrap; }
+  .acc.on { border-color:rgba(255,255,255,.22); }
+  .acc.on .st { border-color:rgba(255,255,255,.35); background:rgba(255,255,255,.08); color:#e3e3e3; }
+  #all { margin-top:14px; }
+  .row3 { display:grid; grid-template-columns:1fr 1.5fr; gap:16px; margin-top:18px; align-items:stretch; }
+  .row3 > div:first-child { display:flex; flex-direction:column; }
+  #niche { flex:1; display:flex; flex-direction:column; }
+  #niche .moods { flex:1; }
+  #niche .moods div { height:auto; }
+  .cardx { background:rgba(0,0,0,.15); border:1px solid rgba(154,154,154,.18); border-radius:14px; padding:18px 20px; }
+  .cardx .t { font-size:10px; letter-spacing:1.4px; color:#9a9a9a; display:flex; align-items:center; }
+  .cardx .t em { margin-left:auto; font-style:normal; color:#5f5f5f; }
+  .chips { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:16px; }
+  .chip { padding:0; font-size:11.5px; font-weight:300; color:#d6d6d6; display:flex; gap:8px; }
+  .chip b { font-weight:400; color:rgba(255,255,255,.4); font-size:10.5px; }
+  .moods { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; }
+  .moods div { height:230px; border-radius:9px; overflow:hidden; } .moods img { width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(.9) brightness(1.08); }
+  .tg { display:flex; align-items:center; gap:14px; margin-top:16px; padding:16px; border-radius:12px; background:rgba(0,0,0,.15); border:1px solid rgba(154,154,154,.18); }
+  .tg b { font-size:13px; font-weight:500; display:block; } .tg small { font-size:10px; color:#8a8a8a; display:block; margin-top:4px; }
+  #sw { margin-left:auto; width:52px; height:30px; border-radius:15px; background:#2b2b2b; position:relative; flex:none; }
+  #knob { position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#cfcfcf; }
+  .tg2 { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .tg2 span { font-size:9.5px; letter-spacing:1.1px; padding:6px 10px; border-radius:20px; background:#151515; border:1px solid rgba(154,154,154,.2); color:#9a9a9a; }
+  #feed { margin-top:12px; height:660px; overflow:hidden; position:relative; }
+  .ev { display:flex; gap:14px; align-items:center; padding:17px 0; border-top:1px solid rgba(154,154,154,.1); }
+  .ev .tm { width:54px; font-size:10.5px; color:#7a7a7a; font-variant-numeric:tabular-nums; flex:none; }
+  .ev .ic { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; flex:none; background:#1a1a1a; border:1px solid rgba(154,154,154,.18); }
+  .ev .ic i { width:6px; height:6px; border-radius:50%; background:#7a7a7a; }
+  .ev .ic.g i { background:#e3e3e3; }
+  .ev .tx { font-size:12px; font-weight:300; color:#dcdcdc; line-height:17px; }
+  .ev .tx b { font-weight:500; color:#fff; }
+  .ev .tx small { display:block; font-size:10px; color:#7a7a7a; margin-top:2px; }
+  .ev img { filter:grayscale(1); width:64px; height:44px; border-radius:7px; object-fit:cover; margin-left:auto; flex:none; }
+  .ev .pc { margin-left:auto; font-size:12px; font-weight:600; color:#9a9a9a; font-weight:400; flex:none; }
+
+  /* connected apps: just the icons, plus a + to add more */
+  #apps { display:flex; align-items:center; gap:10px; margin-top:28px; height:44px; }
+  .ai { width:44px; height:44px; border-radius:12px; background:#1c1c1c; border:1px solid rgba(154,154,154,.22); color:#b8b8b8; display:grid; place-items:center; font-weight:700; font-size:14px; flex:none; }
+  #plus { background:transparent; border:1px dashed rgba(154,154,154,.35); color:#9a9a9a; font-weight:300; font-size:22px; }
+  #hint { font-size:10.5px; letter-spacing:.3px; color:#6f6f6f; margin-left:4px; }
+  /* add apps dialog (alert style) */
+  #dlg { left:585px; top:132px; width:520px; padding:26px 26px 22px; opacity:0; }
+  #dlg h4 { font-size:18px; font-weight:400; color:#fff; } #dlg .ds { font-size:11px; color:#8a8a8a; margin-top:6px; }
+  #srch { margin-top:18px; height:36px; border-radius:10px; background:#1f1f1f; border:1px solid rgba(154,154,154,.18); font-size:11px; color:#6f6f6f; padding:0 12px; display:flex; align-items:center; }
+  #alist { margin-top:10px; height:392px; overflow:hidden; position:relative; }
+  #alin { position:absolute; left:0; right:0; top:0; }
+  .ar { height:56px; display:flex; align-items:center; gap:12px; border-bottom:1px solid rgba(154,154,154,.08); }
+  .ar .ai { width:36px; height:36px; border-radius:10px; font-size:12px; }
+  .ar b { display:block; font-size:12.5px; font-weight:500; color:#e6e6e6; } .ar small { display:block; font-size:9.5px; color:#7a7a7a; margin-top:3px; }
+  .ar .ad { margin-left:auto; font-size:9px; letter-spacing:1.2px; color:#8a8a8a; width:46px; text-align:right; }
+  .ar.on .ai { color:#fff; border-color:rgba(255,255,255,.3); }
+  .ar.on .ad { color:#fff; font-size:13px; }
+  #dlg .ul { margin-top:18px; font-size:9px; letter-spacing:1.3px; color:#7a7a7a; }
+  #ufr { display:flex; gap:8px; margin-top:8px; }
+  #uf { flex:1; height:38px; border-radius:10px; background:#1f1f1f; border:1px solid rgba(154,154,154,.18); font-size:11.5px; color:#e6e6e6; padding:0 12px; display:flex; align-items:center; }
+  #uf .ph { color:#6f6f6f; } #uf .caret { display:inline-block; width:1px; height:14px; background:#fff; margin-left:1px; }
+  #uadd { height:38px; padding:0 16px; border-radius:10px; background:#2f2f2f; border:1px solid rgba(154,154,154,.25); font-size:9.5px; letter-spacing:1.2px; color:#bdbdbd; display:grid; place-items:center; }
+  #urow { height:0; overflow:hidden; }
+  #urow .ar { border:0; }
+  #dfoot { display:flex; justify-content:flex-end; margin-top:14px; }
+  #dscrim { opacity:0; }
+  /* latest builds: what autopilot made tonight */
+  #bempty { flex:1; display:grid; place-items:center; text-align:center; font-size:11px; color:#6a6a6a; padding:0 30px; line-height:17px; }
+  #builds { flex:1; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto; align-content:start; gap:16px 10px; margin-top:16px; }
+  .bt.big .im { height:300px; }
+  .bt { display:flex; flex-direction:column; min-height:0; opacity:0; } .bt.big { grid-column:1 / 3; }
+  .bt .im { height:170px; border-radius:9px; overflow:hidden; position:relative; background:rgba(255,255,255,.04); }
+  .bt .im img { width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(.9) brightness(1.08); }
+  .bt b { display:block; font-size:12px; font-weight:500; margin-top:9px; } .bt small { display:block; font-size:9px; letter-spacing:1.1px; color:#7a7a7a; margin-top:3px; }
+  .im.cs { padding:10px; } .im.cs img { height:84px; border-radius:5px; }
+  .im.cs i { display:block; font-style:normal; font-size:11px; margin:8px 0 6px; } .im.cs u { display:block; height:3px; width:85%; background:rgba(255,255,255,.14); border-radius:2px; margin-top:5px; }
+  .im.pf { padding:8px; display:flex; flex-direction:column; gap:6px; } .im.pf .bn { height:72px; flex:none; border-radius:5px; }
+  .im.pf span { flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:5px; min-height:0; } .im.pf span img { border-radius:4px; }
+</style></head>
+<body>
+<div id="app">
+  <div id="ws"><img src="img/arch/portrait.jpg"></div>
+  <div class="hside">
+    <div class="who"><div class="av"><img src="img/arch/avatar.jpg"></div><div><b>ELIAS HART</b><small>Architect</small></div></div>
+    <div class="nav">
+      <div class="hitem">CANVAS</div><div class="hitem">CATALOG <i class="chev"></i></div>
+      <div class="hsub plain">Concrete Nocturne</div><div class="hsub plain">Casa Oliva</div><div class="hsub plain">Atrium Library</div><div class="hsub plain" id="newp" style="color:#bdbdbd">Harbour Lofts · new</div>
+      <div class="hitem">PORTFOLIO</div><div class="hitem sel">AUTOPILOT</div>
+    </div>
+    <div class="mode"></div>
+  </div>
+  <div class="tabs"><span class="lead">Home</span><div class="tab sel">AUTOPILOT <i class="x"></i></div><i class="x exit"></i></div>
+  <div class="hcanvas"><div class="pad">
+    <div class="hd2"><div><h3>AUTOPILOT</h3><div class="sub6">Kael keeps your career up to date while you sleep. No prompts needed.</div></div>
+      <div id="clock"><b><svg width="22" height="22" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="#cfd7ee"/></svg><span id="ct">11:48 PM</span></b><small id="cs">TONIGHT</small></div></div>
+    <div id="apps"><div class="ai ic0" id="ic0" style="display:none">in</div><div class="ai ic1" id="ic1" style="display:none">Bē</div><div class="ai ic2" id="ic2" style="display:none">Ig</div><div class="ai ic3" id="ic3" style="display:none">id</div><div class="ai" id="ic4" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b8b8b8" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></div><div class="ai" id="plus">+</div><div id="hint">Connect your apps</div></div>
+    <div class="row3">
+      <div>
+        <div class="cardx" id="niche"><div class="t">LATEST BUILDS<em id="bcount">TONIGHT</em></div>
+          <div id="bempty">Nothing built yet. Turn on Autopilot and Kael works overnight.</div>
+          <div id="builds">
+            <div class="bt big" id="bt0"><div class="im"><img src="img/arch/w3.jpg"></div><b>Harbour Lofts</b><small>PROJECT · 12 IMAGES</small></div>
+            <div class="bt" id="bt1"><div class="im cs"><img src="img/arch/w3.jpg"><i>Harbour Lofts</i><u></u><u></u><u style="width:55%"></u></div><b>Case study</b><small>7 SECTIONS</small></div>
+            <div class="bt" id="bt2"><div class="im pf"><img class="bn" src="img/arch/banner.jpg"><span><img src="img/arch/w0.jpg"><img src="img/arch/w1.jpg"><img src="img/arch/w3.jpg"></span></div><b>Portfolio</b><small>ADDED TO MY WORK</small></div>
+          </div></div>
+        <div class="tg" id="tgc"><div><b>Autopilot</b><small>Update projects, case studies, CV &amp; apply</small></div><div id="sw"><div id="knob"></div></div></div>
+      </div>
+      <div class="cardx"><div class="t">ACTIVITY<em id="ftag">WAITING</em></div>
+        <div id="feed">
+          <div class="ev"><div class="tm">11:52 PM</div><div class="ic"><i></i></div><div class="tx">Found a new project on LinkedIn: <b>Harbour Lofts</b><small>12 images · brief · client post</small></div><img src="img/arch/w3.jpg"></div>
+          <div class="ev"><div class="tm">12:31 AM</div><div class="ic"><i></i></div><div class="tx">Wrote the <b>Harbour Lofts</b> case study<small>7 sections · tuned to brutalist civic work</small></div></div>
+          <div class="ev"><div class="tm">1:06 AM</div><div class="ic"><i></i></div><div class="tx">Portfolio updated: <b>Harbour Lofts</b> added to My Work<small>Layout matched to your taste</small></div></div>
+          <div class="ev"><div class="tm">1:40 AM</div><div class="ic"><i></i></div><div class="tx">CV updated: new skill <b>Adaptive reuse</b><small>From the Harbour Lofts brief</small></div></div>
+          <div class="ev"><div class="tm">2:47 AM</div><div class="ic"><i></i></div><div class="tx">Applied: <b>Architectural Designer · Atelier Nord</b><small>Tailored CV + portfolio link sent</small></div><div class="pc">93%</div></div>
+          <div class="ev"><div class="tm">4:05 AM</div><div class="ic"><i></i></div><div class="tx">Applied: <b>Concept Architect · Studio Brut</b><small>Tailored CV + portfolio link sent</small></div><div class="pc">89%</div></div>
+          <div class="ev"><div class="tm">6:58 AM</div><div class="ic g"><i></i></div><div class="tx"><b>Interview request</b> from Atelier Nord<small>Thursday, 10:00 · added to your calendar</small></div></div>
+        </div></div>
+    </div>
+  </div>
+  </div>
+  <div class="scrim" id="dscrim"></div>
+  <div class="alert" id="dlg"><h4>Add apps</h4><div class="ds">Kael reads your work from the places you already use.</div>
+    <div id="srch">Search apps</div>
+    <div id="alist"><div id="alin"><div class="ar" id="ar0"><div class="ai">in</div><div><b>LinkedIn</b><small>Experience &amp; posts</small></div><div class="ad" id="ad0">ADD</div></div><div class="ar" id="ar1"><div class="ai">Bē</div><div><b>Behance</b><small>Project images</small></div><div class="ad" id="ad1">ADD</div></div><div class="ar" id="ar2"><div class="ai">Ig</div><div><b>Instagram</b><small>Posts &amp; reels</small></div><div class="ad" id="ad2">ADD</div></div><div class="ar" id="ar3"><div class="ai">fi</div><div><b>Fiverr</b><small>Client projects</small></div><div class="ad" id="ad3">ADD</div></div><div class="ar" id="ar4"><div class="ai">P</div><div><b>Pinterest</b><small>Boards &amp; pins</small></div><div class="ad" id="ad4">ADD</div></div><div class="ar" id="ar5"><div class="ai">Dr</div><div><b>Dribbble</b><small>Shots</small></div><div class="ad" id="ad5">ADD</div></div><div class="ar" id="ar6"><div class="ai">AD</div><div><b>ArchDaily</b><small>Published work</small></div><div class="ad" id="ad6">ADD</div></div><div class="ar" id="ar7"><div class="ai">GD</div><div><b>Google Drive</b><small>Files &amp; drawings</small></div><div class="ad" id="ad7">ADD</div></div><div class="ar" id="ar8"><div class="ai">Db</div><div><b>Dropbox</b><small>Files</small></div><div class="ad" id="ad8">ADD</div></div><div class="ar" id="ar9"><div class="ai">N</div><div><b>Notion</b><small>Notes &amp; docs</small></div><div class="ad" id="ad9">ADD</div></div><div class="ar" id="ar10"><div class="ai">id</div><div><b>Indeed</b><small>Job applications</small></div><div class="ad" id="ad10">ADD</div></div><div class="ar" id="ar11"><div class="ai">RJ</div><div><b>RIBA Jobs</b><small>Job applications</small></div><div class="ad" id="ad11">ADD</div></div><div class="ar" id="ar12"><div class="ai">Up</div><div><b>Upwork</b><small>Client projects</small></div><div class="ad" id="ad12">ADD</div></div></div></div>
+    <div class="ul">OR ADD BY URL</div>
+    <div id="ufr"><div id="uf"></div><div id="uadd">ADD</div></div>
+    <div id="urow"><div class="ar on"><div class="ai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b8b8b8" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></div><div><b>eliashart.studio</b><small>Website · projects &amp; writing</small></div><div class="ad">✓</div></div></div>
+    <div id="dfoot"><div class="btn fill" id="done">DONE</div></div>
+  </div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, back, lerp, $, $$, box, shift, union, fit, WIDE, press, typed } = KAEL;
+const T = { plus: 1.5, a0: 2.5, a1: 3.05, a2: 3.6, scroll: 4.0, a3: 5.0, url: 5.7 };
+const URL = 'eliashart.studio';
+T.typed = KAEL.typeEnd(URL, T.url + .25, 17);
+T.uadd = T.typed + .45; T.done = T.uadd + .95;
+T.toggle = T.done + 1.7; T.night = T.toggle + .6; T.morning = T.night + 7.6; T.end = T.morning + 3;
+const EVT = [.4, 1.4, 2.3, 3.1, 4.1, 5.2, 6.5].map((d) => T.night + d);
+const SCROLL = 4 * 56, PICK = [0, 1, 2, 10];
+const MIN0 = 23 * 60 + 48, MIN1 = 24 * 60 + 7 * 60 + 2;     // 11:48 PM → 7:02 AM
+function fmt(m) { m = Math.round(m) % 1440; let h = Math.floor(m / 60), mm = m % 60; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${String(mm).padStart(2, '0')} ${ap}`; }
+window.FILM = {
+  duration: T.end,
+  cursorStart: { x: 1000, y: 880 },
+  beats() {
+    const pl = box('#plus'), sw = box('#sw'), DL = fit(box('#dlg'), { pad: 40, max: 1.2 });
+    const ad = (k) => { const b = box('#ad' + k); return k >= 10 ? shift(b, 0, -SCROLL) : b; };
+    const uf = box('#uf'), ua = box('#uadd');
+    const dn = shift(box('#done'), 0, 70);   // DONE sits lower once the URL row is in
+    const fd = box('#feed');
+    const FD = fit(union(box('#feed'), box('#clock')), { pad: 30, max: 1.3 });
+    return [
+      { t: 0, shot: WIDE },
+      { t: T.plus, act: 'click', shot: WIDE, cursor: { x: pl.cx + 3, y: pl.cy + 3 } },
+      ...[T.a0, T.a1, T.a2, T.a3].map((tt, k) => ({ t: tt, act: 'click', shot: DL, cursor: { x: ad(PICK[k]).cx + 8, y: ad(PICK[k]).cy + 3 } })),
+      { t: T.url, act: 'click', shot: DL, cursor: { x: uf.x + 140, y: uf.cy + 4 } },
+      { t: T.uadd, act: 'click', shot: DL, cursor: { x: ua.cx + 3, y: ua.cy + 3 } },
+      { t: T.done, act: 'click', shot: WIDE, cursor: { x: dn.cx + 3, y: dn.cy + 3 } },
+      { t: T.toggle, act: 'click', shot: WIDE, cursor: { x: sw.cx + 6, y: sw.cy + 3 } },
+      { t: T.night + .9, shot: FD },
+      { t: T.morning, shot: WIDE, cursor: { x: 1500, y: 960 } },
+    ];
+  },
+  cursorOpacity: (t) => 1 - p(t, T.toggle + .6, T.toggle + 1),
+  scene(t) {
+    // + opens the app list; pick apps, add a site by URL, DONE
+    $('#plus').style.transform = `scale(${1 - press(t, T.plus) * .1})`;
+    const od = eo(p(t, T.plus + .05, T.plus + .35)) * (1 - p(t, T.done + .05, T.done + .3));
+    $('#dlg').style.opacity = od; $('#dscrim').style.opacity = od;
+    $('#dlg').style.transform = `translateY(${(1 - od) * 14}px)`;
+    [T.a0, T.a1, T.a2, T.a3].forEach((tt, k) => { const on = t >= tt; const r = $('#ar' + PICK[k]);
+      r.classList.toggle('on', on); $('#ad' + PICK[k]).textContent = on ? '✓' : 'ADD';
+      $('#ad' + PICK[k]).style.transform = `scale(${1 - press(t, tt) * .2})`; });
+    $('#alin').style.transform = `translateY(${-SCROLL * eio(p(t, T.scroll, T.scroll + .6))}px)`;
+    const tx = typed(URL, T.url + .25, t, 17), caret = t > T.url && t < T.uadd && Math.floor(t * 2.4) % 2 === 0 ? '<span class="caret"></span>' : '';
+    $('#uf').innerHTML = t < T.url + .25 || t >= T.uadd + .1 ? '<span class="ph">https://</span>' + (t >= T.uadd + .1 ? '' : caret) : tx + caret;
+    $('#uadd').style.transform = `scale(${1 - press(t, T.uadd) * .08})`;
+    $('#urow').style.height = eo(p(t, T.uadd + .05, T.uadd + .35)) * 56 + 'px';
+    $('#done').style.transform = `scale(${1 - press(t, T.done) * .06})`;
+    // the connected apps land in the workspace as plain icons
+    [0, 1, 2, 3, 4].forEach((k) => { const u = back(p(t, T.done + .3 + k * .12, T.done + .6 + k * .12)); const el = $('#ic' + k);
+      el.style.display = u > 0 ? 'grid' : 'none'; el.style.opacity = Math.min(1, u); el.style.transform = `scale(${.6 + .4 * u})`; });
+    $('#hint').style.opacity = 1 - p(t, T.done + .2, T.done + .4);
+    $('#hint').style.display = t > T.done + .4 ? 'none' : '';
+    // latest builds fill in as the feed reports them
+    const bn = [0, 1, 2].filter((k) => t >= EVT[k]).length;
+    $('#bempty').style.display = bn ? 'none' : 'grid'; $('#builds').style.display = bn ? 'grid' : 'none';
+    [0, 1, 2].forEach((k) => { const u = eo(p(t, EVT[k] + .1, EVT[k] + .5)); $('#bt' + k).style.opacity = u; $('#bt' + k).style.transform = `translateY(${(1 - u) * 10}px)`; });
+    $('#bcount').textContent = bn ? bn + ' NEW' : 'TONIGHT';
+    // autopilot switch
+    const k = eo(p(t, T.toggle, T.toggle + .25));
+    $('#knob').style.left = lerp(3, 25, k) + 'px'; $('#knob').style.background = k > .5 ? '#fff' : '#cfcfcf';
+    $('#sw').style.background = k > .5 ? '#B71C1C' : '#2b2b2b';
+    $('#ftag').textContent = t < T.toggle ? 'WAITING' : t < T.morning ? 'RUNNING' : 'UPDATED · 2 APPLIED · 1 INTERVIEW · 1 CASE STUDY';
+    $('#ftag').style.color = t >= T.morning ? '#cfcfcf' : '';
+    // the night passes: clock runs fast, events land
+    const nt = eio(p(t, T.night, T.morning - .2));
+    $('#ct').textContent = fmt(lerp(MIN0, MIN1, nt));
+    $('#cs').textContent = t < T.night ? 'TONIGHT' : t < T.morning - .2 ? 'AUTOPILOT RUNNING' : 'UPDATED';
+    $$('#feed .ev').forEach((e, i) => { const u = eo(p(t, EVT[i], EVT[i] + .35)); e.style.opacity = u; e.style.transform = `translateY(${(1 - u) * 12}px)`; });
+    $('#newp').style.opacity = p(t, EVT[2], EVT[2] + .3);
+  },
+};
+KAEL.start();
+</script>
+</body></html>

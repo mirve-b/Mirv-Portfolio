@@ -1,0 +1,11 @@
+/* The CV PDF (cv_pdf_service.dart output, as PdfPreview shows it) */
+.cvpdf { position:absolute; left:20px; top:12px; width:620px; height:877px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.25); color:#000;
+         padding:64px 54px; font-family:Helvetica,Arial,sans-serif; }
+.cvpdf .nm { font-size:22px; font-weight:400; letter-spacing:.3px; }
+.cvpdf .rl { font-size:12px; margin-top:5px; }
+.cvpdf .ct { font-size:9px; margin-top:6px; padding-bottom:18px; border-bottom:1.2px solid #000; }
+.cvpdf .sh { font-size:11px; letter-spacing:.6px; margin-top:22px; padding-bottom:4px; border-bottom:.8px solid #000; }
+.cvpdf p, .cvpdf .ln { font-size:9.2px; line-height:1.38; margin-top:7px; }
+.cvpdf .rw { display:flex; justify-content:space-between; font-size:9.4px; margin-top:8px; }
+.cvpdf .sb { font-size:8px; color:#666; }
+.cvpdf .tiny { font-size:8px; color:#444; margin-top:2px; }

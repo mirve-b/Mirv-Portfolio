@@ -18,14 +18,19 @@ export function ShowcaseVideoCard({
   poster: string
   projectId: string
 }) {
+  const wrapRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  /** Set when the visitor pauses a film themselves, so scrolling back doesn't restart it. */
+  const userPausedRef = useRef(false)
   const loadedVideoSrcRef = useRef<string | null>(null)
   const [videoSrc, setVideoSrc] = useState<string>()
-  const [videoLoading, setVideoLoading] = useState(false)
+  const [videoLoading, setVideoLoadingState] = useState(false)
   const [videoActive, setVideoActive] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
+  /** An autoplay start is under way: the poster stays up quietly (no spinner, no play button). */
+  const [autoPending, setAutoPending] = useState(false)
 
-  const showPlayButton = !videoLoading && !isPlaying
+  const showPlayButton = !videoLoading && !isPlaying && !autoPending
 
   useEffect(() => {
     let cancelled = false
@@ -40,9 +45,11 @@ export function ShowcaseVideoCard({
   }, [projectId, poster])
 
   useEffect(() => {
-    setVideoLoading(false)
+    setVideoLoadingState(false)
     setVideoActive(false)
     setIsPlaying(false)
+    setAutoPending(false)
+    userPausedRef.current = false
     loadedVideoSrcRef.current = null
   }, [poster, projectId])
 
@@ -62,12 +69,13 @@ export function ShowcaseVideoCard({
     }
   }, [videoActive])
 
-  const handlePlayButton = useCallback(
-    async (event: MouseEvent) => {
-      event.stopPropagation()
+  const startVideo = useCallback(
+    async (quiet: boolean) => {
       const video = videoRef.current
       if (!video) return
 
+      // a click shows the loader; an autoplay start just keeps the poster up
+      const setVideoLoading = quiet ? setAutoPending : setVideoLoadingState
       setVideoLoading(true)
 
       if (videoActive && video.paused && loadedVideoSrcRef.current) {
@@ -160,6 +168,40 @@ export function ShowcaseVideoCard({
     [projectId, videoActive, videoSrc],
   )
 
+  const handlePlayButton = useCallback(
+    (event: MouseEvent) => {
+      event.stopPropagation()
+      userPausedRef.current = false
+      void startVideo(false)
+    },
+    [startVideo],
+  )
+
+  // Autoplay: each film starts (muted, looping) as its card scrolls into view and pauses when it
+  // leaves, so only the films on screen play. Reduced-motion visitors keep the play button.
+  const startRef = useRef(startVideo)
+  startRef.current = startVideo
+  useEffect(() => {
+    const wrap = wrapRef.current
+    if (!wrap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const video = videoRef.current
+        if (!video) return
+        if (entry.isIntersecting) {
+          if (userPausedRef.current || !video.paused) return
+          if (loadedVideoSrcRef.current) void video.play().catch(() => {})
+          else void startRef.current(true)
+        } else if (!video.paused) {
+          video.pause()
+        }
+      },
+      { threshold: 0.35 },
+    )
+    observer.observe(wrap)
+    return () => observer.disconnect()
+  }, [poster, projectId])
+
   const handleVideoClick = useCallback(async () => {
     if (!videoActive || videoLoading || showPlayButton) return
 
@@ -167,6 +209,7 @@ export function ShowcaseVideoCard({
     if (!video) return
 
     if (video.paused) {
+      userPausedRef.current = false
       video.muted = true
       try {
         await video.play()
@@ -177,12 +220,13 @@ export function ShowcaseVideoCard({
       return
     }
 
+    userPausedRef.current = true
     video.pause()
     setIsPlaying(false)
   }, [showPlayButton, videoActive, videoLoading])
 
   return (
-    <div className={styles.showcaseVideoWrap}>
+    <div ref={wrapRef} className={styles.showcaseVideoWrap}>
       {videoLoading ? (
         <div className={styles.showcaseLoaderSlot}>
           <MediaLoader label="Loading video" />

@@ -1,0 +1,200 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css">
+<style>
+  #jd { margin-top:6px; height:228px; font-size:13px; font-weight:300; line-height:19px; color:#9A9A9A; white-space:pre; overflow:hidden; }
+  #jd div { height:19px; }
+  #field .hint { position:absolute; top:22px; font-size:13px; font-weight:300; color:rgba(154,154,154,.35); }
+  #buttons { margin-top:16px; display:flex; gap:12px; height:36px; }
+  #spinner { margin:32px auto 0; width:28px; height:28px; display:block; }
+  #ringrow { display:flex; gap:24px; }
+  #ring { position:relative; width:88px; height:88px; flex:none; }
+  #ring svg { position:absolute; inset:0; transform:rotate(-90deg); }
+  #ring b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:400; letter-spacing:1.2px; color:#9A9A9A; }
+  .note { font-size:12px; font-weight:300; line-height:1.45; margin-bottom:6px; color:#9A9A9A; }
+  #dialog { position:absolute; left:495px; top:78px; width:700px; height:900px; background:#121212; border-radius:28px; overflow:hidden;
+            box-shadow:0 24px 60px rgba(0,0,0,.5); display:flex; flex-direction:column; }
+  #dialog .hd { height:72px; padding:16px; display:flex; align-items:center; font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,.54); flex:none; }
+  #dialog .hd .x { margin-left:auto; margin-right:12px; width:16px; height:16px; color:rgba(255,255,255,.54); }
+  #dialog .hd .x::before,#dialog .hd .x::after { left:7.4px; height:16px; width:2px; }
+  #dialog hr { border:0; height:1px; background:rgba(255,255,255,.1); flex:none; }
+  #pdfbg { flex:1; background:#e4e4e4; position:relative; overflow:hidden; }
+  #pdfbar { height:46px; background:#2b2b2b; display:flex; align-items:center; justify-content:space-around; flex:none; }
+  #pdfbar svg { width:22px; height:22px; fill:#eee; }
+</style>
+<link rel="stylesheet" href="cvpage.css">
+</head>
+<body>
+<div id="app">
+  <div class="cvside">
+    <div class="av"><img src="img/arch/avatar.jpg"></div>
+    <div class="nm">ELIAS HART</div>
+    <div class="nav">
+      <div class="item">PROFILE</div><div class="item">EXPERIENCE</div><div class="item">PROJECTS</div>
+      <div class="item">SKILLS</div><div class="item">EDUCATION</div><div class="item">CERTIFICATIONS</div>
+    </div>
+    <div class="div"></div>
+    <div class="item act sel">JOB MATCH</div>
+    <div class="item act">PREVIEW ATS CV</div>
+    <div class="item act">EXPORT CV</div>
+  </div>
+  <div class="tabs"><span class="lead">CV</span><div class="tab">PROFILE <i class="x"></i></div><div class="tab sel">JOB MATCH <i class="x"></i></div><i class="x exit"></i></div>
+
+  <div class="cvcanvas"><div class="inner" id="content">
+    <div class="h" style="font-size:16px">JOB MATCH</div>
+    <div class="sub6" style="margin-top:6px">Paste a job description. Kael scores your fit and builds a CV with only the most relevant experience, projects, skills, and certifications.</div>
+    <div class="fld" id="field" style="margin-top:24px">
+      <div class="lb big" style="padding-top:0;font-size:12px">Job description</div>
+      <div class="hint">Paste the full job posting here...</div>
+      <div id="jd"></div>
+    </div>
+    <div id="buttons">
+      <div class="btn fill" id="analyze">ANALYZE MATCH</div>
+      <div class="btn ghost" id="preview">PREVIEW TAILORED CV</div>
+      <div class="btn ghost" id="export">EXPORT TAILORED CV</div>
+    </div>
+    <div id="spinner"><svg viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="13" fill="none" stroke="#9A9A9A" stroke-width="2" stroke-dasharray="20 62"/></svg></div>
+    <div id="results">
+      <div style="height:16px"></div>
+      <div class="card" id="compat">
+        <div class="top"><span>COMPATIBILITY</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div id="ringrow">
+          <div id="ring"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="41" fill="none" stroke="rgba(79,78,78,.35)" stroke-width="6"/>
+            <circle id="arc" cx="44" cy="44" r="41" fill="none" stroke="#B71C1C" stroke-width="6" stroke-dasharray="257.6" stroke-dashoffset="257.6"/></svg><b id="pct">0%</b></div>
+          <div style="flex:1" id="insights">
+            <div class="h" style="font-size:12px" id="mi">Match insights</div>
+            <div style="height:10px"></div>
+            <div class="note">• Strong civic and cultural portfolio, led by an award-winning brutalist cultural centre that closely matches the practice\'s focus on bold concrete architecture.</div>
+            <div class="note">• Proven Revit and Rhino delivery with BIM coordination across consultant teams, meeting the core technical requirements of the role.</div>
+            <div class="note">• Competition experience is a clear plus; a portfolio review would confirm depth in detailed design and construction documentation.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="h" style="font-size:14px;margin-top:24px">TAILORED CV PREVIEW</div>
+      <div class="card" id="summary"><div class="top"><span>SUMMARY</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div class="b" style="font-size:13px;line-height:1.5">A concept-led Architectural Designer with a proven record in brutalist and civic buildings, from winning competition schemes to coordinated BIM delivery. Elias excels at shaping heavy, light-cut concrete spaces with a clear narrative, as shown by the award-winning Concrete Nocturne cultural centre. With strong Revit, Rhino and physical modelling skills, Elias is well-suited to lead early-stage design for the practice's cultural portfolio.</div></div>
+      <div class="card" style="margin-top:28px"><div class="top"><span>SKILLS</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div class="b" style="font-size:12px;line-height:1.45">Revit  |  Rhino  |  BIM Coordination  |  Concept Design  |  Competition Boards</div></div>
+    </div>
+  </div></div>
+
+  <div class="scrim" id="scrim"></div>
+  <div id="dialog">
+    <div class="hd">TAILORED CV — 93% MATCH <i class="x"></i></div><hr>
+    <div id="pdfbg"><div id="page" class="cvpdf">
+      <div class="nm">ELIAS HART</div><div class="rl">Architectural Designer</div>
+      <div class="ct">elias@hartstudio.co &nbsp;|&nbsp; +44 7700 900412 &nbsp;|&nbsp; London, UK</div>
+      <div class="sh" id="pg-sum">PROFESSIONAL SUMMARY</div>
+      <p>A concept-led Architectural Designer with a proven record in brutalist and civic buildings, from winning competition schemes to coordinated BIM delivery. Elias excels at shaping heavy, light-cut concrete spaces with a clear narrative, as shown by the award-winning Concrete Nocturne cultural centre. With strong Revit, Rhino and physical modelling skills, Elias is well-suited to lead early-stage design for the practice's cultural portfolio.</p>
+      <div class="sh">EXPERIENCE</div>
+      <div class="rw"><span>Architectural Designer - Foster &amp; Lowe Studio</span><span>SEP 2024 - Present</span></div>
+      <div class="sb">London</div>
+      <div class="ln" style="margin-top:4px">Led concept design for a 4,200 m² brutalist cultural centre<br>Competition scheme awarded 1st place in an international open call<br>Coordinated BIM models across 3 consultant teams</div>
+      <div class="sh">SKILLS</div>
+      <div class="ln">Revit &nbsp;|&nbsp; Rhino &nbsp;|&nbsp; BIM Coordination &nbsp;|&nbsp; Concept Design &nbsp;|&nbsp; Competition Boards &nbsp;|&nbsp; Physical Modelling</div>
+      <div class="sh" id="pg-proj">PROJECTS</div>
+      <div class="rw">Concrete Nocturne</div>
+      <div class="tiny">Lead Concept Designer | Brutalism, Cultural Buildings, Daylight Design, Revit, Rhino, Physical Modelling, Competition Boards</div>
+      <p style="margin-top:3px">Designed "Concrete Nocturne," a 4,200 m² brutalist cultural centre conceived around the building at night: heavy board-formed concrete volumes cut by slots of warm light, a sunken courtyard and a monumental public stair. The scheme won 1st place in an international open competition, praised for its civic presence and clear spatial story.</p>
+      <div class="rw" style="margin-top:10px">Atrium Library</div>
+      <div class="tiny">Architectural Designer | Public Buildings, Daylighting, Timber Interiors, BIM Coordination</div>
+      <p style="margin-top:3px">Developed the interior and daylight strategy for a double-height public library atrium with curved oak shelving and a full-length skylight, coordinating the BIM model across structure and services.</p>
+      <div class="sh">LANGUAGES</div><div class="ln">English</div>
+    </div></div>
+    <div id="pdfbar">
+      <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+    </div>
+  </div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, lerp, $, $$, box, shift, union, fit, WIDE, press } = KAEL;
+const JD = ['Atelier Nord is hiring an Architectural Designer to join our cultural team in London.', '', 'Timeline:', 'Start as soon as possible, full time.', '• To Apply, Please Include:', '• Portfolio (especially civic or cultural work)',
+  '• Experience with Revit and Rhino', '• Competition or concept design examples', '• Your availability', '',
+  'We are looking for someone who loves bold, honest concrete architecture and the stories buildings tell.', '',
+  'Thank you, and we look forward to seeing your work!', '— Atelier Nord'];
+$('#jd').innerHTML = JD.map((l) => `<div>${l || '&nbsp;'}</div>`).join('');
+
+// timeline (seconds)
+const T = { click: 1.5, paste: 1.85, analyze: 3.6, done: 5.6, ring: 6.4, insights: 8.1, summary: 10.2, preview: 12.0, dialog: 12.25, top: 14.0, lower: 15.9 };
+let SCROLL = 0;
+
+window.FILM = {
+  duration: 17.6,
+  cursorStart: { x: 1250, y: 820 },
+  measure() {
+    ['#results', '#preview', '#export', '#spinner', '#scrim'].forEach((q) => { $(q).style.display = 'block'; });
+    $('#dialog').style.display = 'flex';
+    SCROLL = Math.max(0, box('#compat').y - 330);
+  },
+  beats() {
+    const f = box('#field'), a = box('#analyze'), sp = box('#spinner'), bt = box('#buttons');
+    const up = (s) => shift(box(s), 0, -SCROLL);       // results are seen after the panel scrolls
+    const pg = box('#page'), ps = box('#pg-sum'), pp = box('#pg-proj');
+    const RES = fit(union(up('#ring'), up('#compat'), up('#summary')), { pad: 50 }), DLG = fit(box('#dialog'), { pad: 40 });
+    return [
+      { t: 0, shot: WIDE },
+      // click into the empty field, the brief is pasted: frame the whole field
+      { t: T.click, act: 'click', shot: WIDE, cursor: { x: f.x + 560, y: f.y + 110 } },
+      // analyze: frame the button with the end of the brief above it
+      { t: T.analyze, act: 'click', shot: WIDE, cursor: { x: a.cx + 14, y: a.cy + 3 } },
+      // the spinner turns: pull back to show buttons and spinner together
+      { t: 4.5, shot: WIDE },
+      // results land and the panel scrolls: the score fills
+      { t: T.ring, shot: RES },
+      // the insights appear one by one: frame them
+      { t: T.insights, shot: RES },
+      // the tailored summary
+      { t: T.summary, shot: RES },
+      // preview tailored cv
+      { t: T.preview, act: 'click', shot: WIDE,
+        cursor: { x: up('#preview').cx + 10, y: up('#preview').cy + 3 } },
+      // the dialog opens: show all of it
+      { t: T.dialog + .35, shot: DLG, lead: .1 },
+      // read the cv: the summary, then the projects
+      { t: T.top, shot: DLG },
+      { t: T.lower, shot: DLG },
+    ];
+  },
+  cursorOpacity: (t) => 1 - p(t, T.dialog + .2, T.dialog + .6),
+  scene(t) {
+    // paste: the brief lands in a quick cascade
+    $('#field .hint').style.opacity = t >= T.paste ? 0 : 1;
+    $$('#jd div').forEach((d, i) => { const u = eo(p(t, T.paste + i * .035, T.paste + .25 + i * .035)); d.style.opacity = u; d.style.transform = `translateY(${(1 - u) * 6}px)`; });
+    $('#field').classList.toggle('on', t > T.click);
+
+    const busy = t >= T.analyze && t < T.done;
+    const an = $('#analyze');
+    an.textContent = busy ? 'ANALYZING...' : 'ANALYZE MATCH';
+    an.style.background = busy ? '#9E9E9E' : '#B71C1C';
+    an.style.transform = `scale(${1 - press(t, T.analyze) * .05})`;
+    $('#spinner').style.display = busy ? 'block' : 'none';
+    $('#spinner').style.transform = `rotate(${t * 500}deg)`;
+    const done = t >= T.done;
+    ['#preview', '#export'].forEach((s) => { $(s).style.display = done ? 'inline-block' : 'none'; $(s).style.opacity = eo(p(t, T.done, T.done + .3)); });
+    $('#results').style.display = done ? 'block' : 'none';
+    $$('#results > *').forEach((c, i) => { const u = eo(p(t, T.done + .05 + i * .09, T.done + .45 + i * .09)); c.style.opacity = u; c.style.transform = `translateY(${(1 - u) * 14}px)`; });
+    $('#content').style.transform = `translateY(${-SCROLL * eio(p(t, T.done + .1, T.done + .8))}px)`;
+    const rg = eio(p(t, T.ring - .2, T.ring + 1.1));
+    $('#arc').style.strokeDashoffset = 257.6 * (1 - .93 * rg);
+    $('#pct').textContent = Math.round(93 * rg) + '%';
+    $$('.note').forEach((n, i) => { const u = eo(p(t, T.insights - .1 + i * .35, T.insights + .3 + i * .35)); n.style.opacity = .15 + .85 * u; });
+
+    const pv = $('#preview');
+    const hov = t >= T.preview - .35 && t < T.dialog;
+    pv.style.background = hov ? '#4A4A4A' : '#2A2A2A'; pv.style.color = hov ? '#fff' : '#7A7A7A';
+    pv.style.borderColor = hov ? '#6E6E6E' : 'rgba(79,78,78,.4)';
+    pv.style.transform = `scale(${1 - press(t, T.preview) * .05})`;
+    const dl = eo(p(t, T.dialog, T.dialog + .35));
+    $('#scrim').style.display = t >= T.dialog ? 'block' : 'none';
+    $('#dialog').style.display = t >= T.dialog ? 'flex' : 'none';
+    $('#scrim').style.opacity = dl; $('#dialog').style.opacity = dl;
+    $('#dialog').style.transform = `scale(${lerp(.92, 1, dl)})`;
+  },
+};
+KAEL.start();
+</script>
+</body></html>

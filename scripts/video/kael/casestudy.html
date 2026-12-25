@@ -1,0 +1,201 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css">
+<style>
+  /* geometry from the CaseStudy recording (1280x800), scaled to the app's logical 1690x1056 */
+  .hside .nav { margin-top:62px; }
+  #title { position:absolute; left:44px; top:44px; font-family:"Avenir Next",Inter,sans-serif; font-size:28px; letter-spacing:.6px; color:rgba(255,255,255,.82); text-transform:uppercase; white-space:nowrap; }
+  #grid { position:absolute; left:44px; top:108px; width:1308px; height:702px; background:rgba(0,0,0,.32); border-radius:6px; overflow:hidden; }
+  #grid .cnt { position:absolute; left:20px; top:18px; font-size:13px; color:#9A9A9A; letter-spacing:.3px; }
+  #tiles { position:absolute; left:13px; top:40px; width:1284px; display:grid; grid-template-columns:repeat(3,421px); gap:10px; }
+  .tile { height:353px; border-radius:3px; overflow:hidden; position:relative; background:#0b0b0b; }
+  .tile img { width:100%; height:100%; object-fit:cover; }
+  .tile.txt { background:#151515; border:1px solid rgba(255,255,255,.08); padding:26px; }
+  .tile.txt .v { font-size:22px; font-weight:300; color:#ddd; letter-spacing:.3px; }
+  .tile.txt .hint { position:absolute; left:26px; bottom:20px; font-size:11px; letter-spacing:1.3px; color:rgba(255,255,255,.25); }
+  #empty { position:absolute; left:44px; top:108px; width:1308px; height:702px; }
+  #bar { position:absolute; left:44px; top:824px; width:1178px; height:49px; border-radius:12px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.05);
+         display:flex; align-items:center; justify-content:center; gap:12px; }
+  #bar .add { font-size:12px; letter-spacing:1px; color:rgba(255,255,255,.3); margin-right:16px; }
+  #bar .pill { font-size:12px; padding:5px 18px; }
+  #next { position:absolute; left:1242px; top:824px; width:116px; height:49px; border-radius:12px; background:#B71C1C; color:#fff;
+          font-size:13px; font-weight:600; letter-spacing:1.3px; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(183,28,28,.35); }
+  #load { position:absolute; inset:0; background:rgba(0,0,0,.55); }
+  #load svg { position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; }
+  /* rename dialog (home_screen.dart) */
+  #ren { left:706px; top:436px; width:279px; height:185px; background:#1d1d1d; border-radius:26px; padding:28px 24px; }
+  #ren .t { font-size:15px; color:#fff; }
+  #ren .in { margin-top:22px; height:34px; border-bottom:2px solid rgba(229,115,115,.85); font-size:15px; color:#fff; padding-top:6px; white-space:nowrap; }
+  #ren .bt { position:absolute; right:30px; bottom:30px; display:flex; gap:32px; font-size:13.5px; letter-spacing:.6px; }
+  #ren .bt span:first-child { color:rgba(255,255,255,.24); }
+  #ren .bt span:last-child { color:#cfcfcf; }
+  /* the case study page */
+  #cs { position:absolute; inset:0; }
+  #cs .back { position:absolute; left:44px; top:52px; font-size:11px; letter-spacing:1.6px; color:rgba(255,255,255,.5); display:flex; align-items:center; gap:14px; }
+  #cs .back i { width:7px; height:7px; border-left:1.5px solid rgba(255,255,255,.6); border-bottom:1.5px solid rgba(255,255,255,.6); transform:rotate(45deg); }
+  #cs h1 { position:absolute; left:42px; top:108px; font-size:33px; font-weight:600; letter-spacing:2.4px; color:#fff; }
+  #done { position:absolute; left:1245px; top:48px; padding:9px 18px; border-radius:16px; background:#B71C1C; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#fff; }
+  .csc { position:absolute; left:44px; width:1314px; background:rgba(0,0,0,.33); border:1px solid rgba(255,255,255,.05); border-radius:11px; padding:30px 33px; }
+  .csc h4 { font-size:14px; font-weight:500; letter-spacing:2.2px; color:#fff; margin-bottom:20px; }
+  .csc p { font-size:15.4px; font-weight:400; line-height:24px; color:rgba(255,255,255,.72); margin-bottom:14px; }
+  .csc li { font-size:15.4px; line-height:24px; color:rgba(255,255,255,.72); margin:0 0 14px 24px; }
+  .csc b { color:#fff; font-weight:600; }
+</style></head>
+<body>
+<div id="app">
+  <div id="ws"><img src="img/arch/portrait.jpg"></div>
+  <div class="hside">
+    <div class="who"><div class="av"><img src="img/arch/avatar.jpg"></div><div><b>ELIAS HART</b><small>Architect</small></div></div>
+    <div class="nav">
+      <div class="hitem">CANVAS</div>
+      <div class="hitem sel">CATALOG <i class="chev"></i></div>
+      <div class="hsub sel" id="sub">NEW PROJECT</div>
+      <div class="hitem">PORTFOLIO</div>
+    </div>
+    <div class="mode"></div>
+  </div>
+  <div class="tabs"><div class="tab home" style="color:#9A9A9A">Project Catalog</div><div class="tab sel home" id="tab">NEW PROJECT <i class="x"></i></div></div>
+  <div class="hcanvas" id="canvas">
+    <div id="edit">
+      <div id="title">NEW PROJECT</div>
+      <div id="grid"><div class="cnt" id="cnt">7 images</div>
+        <div id="tiles">
+          <div class="tile"><img src="img/brut/c0.jpg"></div><div class="tile"><img src="img/brut/c1.jpg"></div><div class="tile"><img src="img/brut/c2.jpg"></div>
+          <div class="tile"><img src="img/brut/c3.jpg"></div><div class="tile"><img src="img/brut/c4.jpg"></div><div class="tile"><img src="img/brut/c5.jpg"></div>
+          <div class="tile txt" id="txt"><div class="v" id="txtv"></div><div class="hint">TEXT</div></div>
+        </div>
+      </div>
+      <div id="bar"><span class="add">ADD</span><span class="pill" id="p-text">TEXT</span><span class="pill" id="p-img">IMAGE</span><span class="pill">PDF</span></div>
+      <div id="next">NEXT</div>
+      <div id="load"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#B71C1C" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="30 90"/></svg></div>
+    </div>
+    <div id="cs">
+      <div class="back"><i></i>EDIT WORKSPACE</div>
+      <div id="done">DONE &amp; SAVE</div>
+      <h1>CONCRETE NOCTURNE</h1>
+      <div class="csc" id="c-ov" style="top:190px">
+        <h4>OVERVIEW</h4>
+        <p>Concrete Nocturne is a 4,200 m² cultural centre designed to be experienced after dark. As an architectural designer drawn to brutalism, I wanted a public building that feels most alive at night, when its heavy board-formed concrete is cut by slots of warm light and the plaza becomes a stage for the city.</p>
+        <p style="margin:0">The project explores weight and light: massive cantilevered volumes, a sunken courtyard and a monumental public stair, all lit from within so the architecture reads as a lantern in a dark neighbourhood.</p>
+      </div>
+      <div class="csc" id="c-pr" style="top:478px">
+        <h4>PROBLEM</h4>
+        <p style="margin:0">Night-time city centres often feel empty and unsafe once offices close. The challenge was to design a cultural building that draws people in after dark through <b>architecture alone</b>, using raw material, light and procession instead of signage, while staying honest, durable and affordable to run.</p>
+      </div>
+      <div class="csc" id="c-ob" style="top:706px">
+        <h4>OBJECTIVES</h4>
+        <ul><li>Create a civic landmark that is most legible and welcoming at night.</li><li>Express brutalist mass through board-formed concrete, deep fins and light slots.</li><li>Shape a sunken courtyard and public stair as free, safe spaces for the community.</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="alert" id="ren"><div class="t">Rename Project</div><div class="in" id="renin"></div>
+    <div class="bt"><span>CANCEL</span><span id="save">SAVE</span></div></div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, lerp, $, $$, box, shift, union, fit, WIDE, press, typed, typeEnd } = KAEL;
+const NAME = 'Concrete Nocturne', NOTE = 'Night studies';
+const T = { type: 2.0 };
+T.typed = typeEnd(NAME, T.type, 16);
+T.save = T.typed + .55;
+T.named = T.save + .9;          // the new name shows in the title, the tab and the sidebar
+T.img = T.named + 1.6;          // IMAGE: the six pieces drop in
+T.imgs = T.img + .3;
+T.text = T.imgs + 2.6;          // TEXT: a note cell is added after them
+T.note = T.text + .9;
+T.noted = typeEnd(NOTE, T.note, 14);
+T.next = T.noted + 1.9;         // NEXT: Kael writes the case study
+T.page = T.next + 1.7;
+T.ov = T.page + .6; T.pr = T.ov + 2.6; T.done = T.pr + 2.3;
+const ROW = 363;                // one row of tiles, for the scroll to the note
+
+window.FILM = {
+  duration: T.done + 1.6,
+  cursorStart: { x: 1180, y: 760 },
+  measure() { ['#cs', '#txt', '#load', '#scrim', '#ren'].forEach((q) => { $(q).style.display = 'block'; }); },
+  beats() {
+    const ren = box('#ren'), sv = box('#save'), ti = box('#title'), tab = box('#tab'), sub = box('#sub');
+    const bar = box('#bar'), nx = box('#next'), pi = box('#p-img'), pt = box('#p-text'), grid = box('#grid');
+    const txt = shift(box('#txt'), 0, -ROW);
+    const dn = box('#done'), ov = box('#c-ov'), pr = box('#c-pr');
+    return [
+      { t: 0, shot: WIDE },
+      // naming the new project: in on the dialog while the name is typed
+      { t: T.type, shot: fit(ren, { pad: 110 }), lead: .5 },
+      { t: T.save, act: 'click', shot: fit(ren, { pad: 110 }), cursor: { x: sv.cx + 4, y: sv.cy + 4 } },
+      // the name lands everywhere at once: title, tab and sidebar
+      { t: T.named, shot: WIDE, lead: .45 },
+      // add images from the bar, then watch them fill the grid
+      { t: T.img, act: 'click', shot: WIDE, cursor: { x: pi.cx + 4, y: pi.cy + 4 } },
+      { t: T.imgs + .5, shot: WIDE },
+      // add a text cell: the grid scrolls to it and the note is typed in
+      { t: T.text, act: 'click', shot: WIDE, cursor: { x: pt.cx + 4, y: pt.cy + 4 } },
+      { t: T.note, shot: WIDE, cursor: { x: txt.x + 330, y: txt.y + 250 } },
+      // next: Kael turns the workspace into a case study
+      { t: T.next, act: 'click', shot: WIDE, cursor: { x: nx.cx + 4, y: nx.cy + 4 } },
+      { t: T.page, shot: WIDE, lead: .5 },
+      { t: T.ov, shot: WIDE },
+      { t: T.pr, shot: WIDE },
+      // done and save
+      { t: T.done, act: 'click', shot: WIDE, cursor: { x: dn.cx + 4, y: dn.cy + 4 } },
+    ];
+  },
+  cursorOpacity: (t) => (t > T.next + .3 && t < T.pr + 1.2 ? 1 - p(t, T.next + .3, T.next + .6) + p(t, T.pr + .6, T.pr + 1.2) : 1),
+  scene(t) {
+    // rename dialog
+    const named = t >= T.save;
+    const dOut = p(t, T.save + .05, T.save + .3);
+    $('#ren').style.display = $('#scrim').style.display = dOut < 1 ? 'block' : 'none';
+    $('#ren').style.opacity = $('#scrim').style.opacity = 1 - dOut;
+    $('#ren').style.transform = `scale(${lerp(1, .95, dOut)})`;
+    $('#renin').innerHTML = typed(NAME, T.type, t, 16) + (t < T.save && Math.floor(t * 2) % 2 === 0 ? '<span class="caret"></span>' : '');
+    $('#save').style.color = t > T.save - .3 && t < T.save + .2 ? '#fff' : '';
+    $('#save').style.transform = `scale(${1 - press(t, T.save) * .08})`;
+    ['#title', '#sub'].forEach((q) => { $(q).textContent = named ? NAME : 'NEW PROJECT'; });
+    $('#tab').firstChild.textContent = named ? NAME + ' ' : 'NEW PROJECT ';
+    $('#tab').style.letterSpacing = named ? '.3px' : '';
+    const flash = Math.max(0, 1 - Math.abs(t - T.save - .35) / .45);
+    ['#title', '#sub', '#tab'].forEach((q) => { $(q).style.textShadow = flash > 0 ? `0 0 ${18 * flash}px rgba(229,115,115,${flash})` : ''; });
+
+    // images drop in one by one; the count follows
+    const tiles = $$('#tiles .tile');
+    let n = 0;
+    tiles.slice(0, 6).forEach((el, i) => {
+      const k = eo(p(t, T.imgs + i * .17, T.imgs + i * .17 + .4));
+      if (k > 0) n++;
+      el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 26}px) scale(${lerp(.94, 1, k)})`;
+    });
+    const tk = eo(p(t, T.text + .1, T.text + .45));
+    $('#txt').style.opacity = tk; $('#txt').style.transform = `scale(${lerp(.94, 1, tk)})`;
+    $('#cnt').textContent = n + (tk > 0 ? 1 : 0) + ' images';
+    $('#grid').style.display = 'block';
+    $('#tiles').style.transform = `translateY(${-ROW * eio(p(t, T.text + .15, T.text + .85))}px)`;
+    $('#txtv').innerHTML = typed(NOTE, T.note, t, 14) + (t > T.note - .3 && t < T.next && Math.floor(t * 2) % 2 === 0 ? '<span class="caret" style="height:22px"></span>' : '');
+    ['#p-img', '#p-text'].forEach((q, i) => {
+      const at = i ? T.text : T.img;
+      $(q).style.transform = `scale(${1 - press(t, at) * .1})`;
+      $(q).style.color = t > at - .3 && t < at + .4 ? '#fff' : '';
+    });
+    $('#next').style.transform = `scale(${1 - press(t, T.next) * .06})`;
+
+    // loading, then the case study
+    const ld = p(t, T.next + .1, T.next + .35) * (1 - p(t, T.page - .2, T.page + .1));
+    $('#load').style.display = ld > 0 ? 'block' : 'none';
+    $('#load').style.opacity = ld;
+    $('#load svg').style.transform = `rotate(${t * 480}deg)`;
+    const pg = eo(p(t, T.page - .2, T.page + .3));
+    $('#edit').style.display = pg < 1 ? 'block' : 'none';
+    $('#edit').style.opacity = 1 - pg;
+    $('#cs').style.display = pg > 0 ? 'block' : 'none';
+    $('#cs').style.opacity = pg;
+    $$('#cs .csc').forEach((el, i) => { const k = eo(p(t, T.page + i * .15, T.page + .45 + i * .15)); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 18}px)`; });
+    $('#done').style.transform = `scale(${1 - press(t, T.done) * .08})`;
+    $('#done').style.background = t > T.done - .3 ? '#c62828' : '';
+  },
+};
+KAEL.start();
+</script>
+</body></html>

@@ -1,0 +1,319 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- KAEL's Job Match screen, rebuilt from the Flutter source (pfp_cv.dart, cv_sidebar.dart, kael_tab_bar.dart,
+     cv_job_match_section.dart, kael_theme.dart) at the app's logical size, 1690 x 1056, then animated.
+     Render: node ../render-html.mjs FFMPEG "$PWD/index.html" out.mp4 17.6 -->
+<style>
+  @font-face { font-family:Inter; src:url(Inter.ttf); font-weight:100 900; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1440px; height:900px; overflow:hidden; background:#1E1E1E; }
+  body { font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+  #app { position:absolute; left:0; top:0; width:1690px; height:1056px; background:#1E1E1E; transform-origin:0 0; overflow:hidden; }
+
+  /* sidebar: 220 wide, black, radius 25, 1.5px border rgb(79,78,78), padding 40/16 */
+  #side { position:absolute; left:25px; top:30px; width:220px; height:996px; background:#000; border-radius:25px;
+          border:1.5px solid rgb(79,78,78); padding:40px 16px; display:flex; flex-direction:column; align-items:center; }
+  #avatar { width:88px; height:88px; border-radius:50%; background:url(avatar.png) center/cover; margin-top:3px; }
+  #uname { margin-top:18px; color:#fff; font-size:13px; font-weight:700; letter-spacing:1.5px; }
+  #nav { margin-top:40px; align-self:stretch; flex:1; }
+  .item { padding:10px 12px; margin-bottom:8px; border-radius:12px; font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,.24); }
+  #divider { align-self:stretch; height:30px; position:relative; }
+  #divider::after { content:''; position:absolute; left:0; right:0; top:14.5px; height:1px; background:rgba(79,78,78,.4); }
+  .act { color:rgba(255,255,255,.7); }
+  .act.sel { background:rgba(183,28,28,.35); color:#fff; font-weight:700; }
+
+  /* tab bar: height 50, rgb(24,24,24), radius 15 */
+  #tabs { position:absolute; left:265px; top:30px; width:1400px; height:50px; background:rgb(24,24,24); border-radius:15px;
+          border:1px solid rgba(79,78,78,.5); padding:0 15px; display:flex; align-items:center; }
+  #tabs .lead { color:#9A9A9A; font-size:11px; margin-right:15px; }
+  .tab { display:flex; align-items:center; gap:8px; padding:6px 12px; margin-right:8px; border-radius:8px; font-size:11px; letter-spacing:1.5px;
+         color:rgba(255,255,255,.24); border:1px solid transparent; }
+  .tab.sel { background:rgba(183,28,28,.35); color:#fff; }
+  .x { width:12px; height:12px; position:relative; opacity:.9; }
+  .x::before,.x::after { content:''; position:absolute; left:5.5px; top:0; width:1.3px; height:12px; background:currentColor; opacity:.5; transform:rotate(45deg); }
+  .x::after { transform:rotate(-45deg); }
+  .tab .x { color:rgba(255,255,255,.24); }
+  #tabs .exit { margin-left:auto; width:18px; height:18px; color:rgba(255,255,255,.24); }
+  #tabs .exit::before,#tabs .exit::after { left:8.3px; height:18px; opacity:1; }
+
+  /* canvas: black at 82%, radius 25, padding 40/48 */
+  #canvas { position:absolute; left:265px; top:100px; width:1400px; height:926px; background:rgba(0,0,0,.82); border-radius:25px;
+            border:1px solid rgba(79,78,78,.4); overflow:hidden; }
+  #content { position:absolute; left:48px; right:48px; top:40px; color:#9A9A9A; }
+  .heading { font-weight:400; letter-spacing:1.2px; color:#9A9A9A; }
+  .body { font-weight:300; color:#9A9A9A; }
+  #field { margin-top:24px; position:relative; border-bottom:1px solid rgba(154,154,154,.25); padding-bottom:8px; }
+  #field .lab { font-size:12px; font-weight:300; color:rgba(154,154,154,.65); transform-origin:0 0; }
+  #field .hint { position:absolute; top:22px; font-size:13px; font-weight:300; color:rgba(154,154,154,.35); }
+  #jd { margin-top:6px; height:228px; font-size:13px; font-weight:300; line-height:19px; color:#9A9A9A; white-space:pre; overflow:hidden; }
+  #jd div { height:19px; }
+  #buttons { margin-top:16px; display:flex; gap:12px; height:36px; }
+  .btn { padding:10px 18px; border-radius:12px; font-size:10px; font-weight:700; letter-spacing:1.1px; border:1px solid transparent; white-space:nowrap; line-height:14px; }
+  .btn.fill { background:#B71C1C; color:#fff; }
+  .btn.ghost { background:#2A2A2A; color:#7A7A7A; border-color:rgba(79,78,78,.4); }
+  #spinner { margin:32px auto 0; width:28px; height:28px; }
+  .card { margin-top:16px; padding:20px; background:#000; border:1px solid rgba(154,154,154,.2); border-radius:10px; }
+  .card .top { display:flex; align-items:center; height:40px; margin:-8px 0 0; }
+  .card .top span { flex:1; font-size:11px; font-weight:300; letter-spacing:1.1px; color:#9A9A9A; }
+  .trash { width:18px; height:18px; margin-right:11px; }
+  #ringrow { display:flex; gap:24px; }
+  #ring { position:relative; width:88px; height:88px; flex:none; }
+  #ring svg { position:absolute; inset:0; transform:rotate(-90deg); }
+  #ring b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:400; letter-spacing:1.2px; color:#9A9A9A; }
+  .note { font-size:12px; font-weight:300; line-height:1.45; margin-bottom:6px; color:#9A9A9A; }
+
+  /* dialog: #121212, 700 x 900, Material 3 radius 28, black54 scrim */
+  #scrim { position:absolute; inset:0; background:rgba(0,0,0,.54); }
+  #dialog { position:absolute; left:495px; top:78px; width:700px; height:900px; background:#121212; border-radius:28px; overflow:hidden;
+            box-shadow:0 24px 60px rgba(0,0,0,.5); display:flex; flex-direction:column; }
+  #dialog .hd { height:72px; padding:16px; display:flex; align-items:center; font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,.54); flex:none; }
+  #dialog .hd .x { margin-left:auto; margin-right:12px; width:16px; height:16px; color:rgba(255,255,255,.54); }
+  #dialog .hd .x::before,#dialog .hd .x::after { left:7.4px; height:16px; opacity:1; width:2px; }
+  #dialog hr { border:0; height:1px; background:rgba(255,255,255,.1); flex:none; }
+  #pdfbg { flex:1; background:#e4e4e4; position:relative; overflow:hidden; }
+  #page { position:absolute; left:20px; top:12px; width:620px; height:877px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.25); color:#000;
+          padding:64px 54px; font-family:Helvetica,Arial,sans-serif; }
+  #pdfbar { height:46px; background:#2b2b2b; display:flex; align-items:center; justify-content:space-around; flex:none; }
+  #pdfbar svg { width:22px; height:22px; fill:#eee; }
+  #page .nm { font-size:22px; font-weight:400; letter-spacing:.3px; }
+  #page .rl { font-size:12px; margin-top:5px; }
+  #page .ct { font-size:9px; margin-top:6px; padding-bottom:18px; border-bottom:1.2px solid #000; }
+  #page .sh { font-size:11px; letter-spacing:.6px; margin-top:22px; padding-bottom:4px; border-bottom:.8px solid #000; }
+  #page p, #page .ln { font-size:9.2px; line-height:1.38; margin-top:7px; }
+  #page .rw { display:flex; justify-content:space-between; font-size:9.4px; margin-top:8px; }
+  #page .sub { font-size:8px; color:#666; }
+  #page .tiny { font-size:8px; color:#444; margin-top:2px; }
+
+  #cursor { position:absolute; left:0; top:0; width:20px; height:30px; pointer-events:none; transform-origin:3px 2px; }
+  #ink { position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; border:2px solid rgba(255,255,255,.9); pointer-events:none; }
+</style></head>
+<body>
+<div id="app">
+  <div id="side">
+    <div id="avatar"></div>
+    <div id="uname">MIRVÉ</div>
+    <div id="nav">
+      <div class="item">PROFILE</div><div class="item">EXPERIENCE</div><div class="item">PROJECTS</div>
+      <div class="item">SKILLS</div><div class="item">EDUCATION</div><div class="item">CERTIFICATIONS</div>
+    </div>
+    <div id="divider"></div>
+    <div class="item act sel">JOB MATCH</div>
+    <div class="item act">PREVIEW ATS CV</div>
+    <div class="item act">EXPORT CV</div>
+  </div>
+
+  <div id="tabs">
+    <span class="lead">CV</span>
+    <div class="tab">PROFILE <i class="x"></i></div>
+    <div class="tab sel">JOB MATCH <i class="x"></i></div>
+    <i class="x exit"></i>
+  </div>
+
+  <div id="canvas"><div id="content">
+    <div class="heading" style="font-size:16px">JOB MATCH</div>
+    <div class="body" style="font-size:12px;margin-top:6px;color:rgba(154,154,154,.6)">Paste a job description. Kael scores your fit and builds a CV with only the most relevant experience, projects, skills, and certifications.</div>
+    <div id="field">
+      <div class="lab">Job description</div>
+      <div class="hint">Paste the full job posting here...</div>
+      <div id="jd"></div>
+    </div>
+    <div id="buttons">
+      <div class="btn fill" id="analyze">ANALYZE MATCH</div>
+      <div class="btn ghost" id="preview">PREVIEW TAILORED CV</div>
+      <div class="btn ghost" id="export">EXPORT TAILORED CV</div>
+    </div>
+    <svg id="spinner" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="none" stroke="#9A9A9A" stroke-width="2" stroke-linecap="square" stroke-dasharray="20 62"/></svg>
+    <div id="results">
+      <div style="height:16px"></div>
+      <div class="card" id="compat">
+        <div class="top"><span>COMPATIBILITY</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div id="ringrow">
+          <div id="ring"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="41" fill="none" stroke="rgba(79,78,78,.35)" stroke-width="6"/>
+            <circle id="arc" cx="44" cy="44" r="41" fill="none" stroke="#B71C1C" stroke-width="6" stroke-dasharray="257.6" stroke-dashoffset="257.6"/></svg><b id="pct">0%</b></div>
+          <div style="flex:1">
+            <div class="heading" style="font-size:12px">Match insights</div>
+            <div style="height:10px"></div>
+            <div class="note">• Highly experienced in children's book illustration, with a strong portfolio of commercially successful, best-selling titles featuring full-spread illustrations and cover designs.</div>
+            <div class="note">• Candidate's work consistently demonstrates a 'whimsical' and 'pastel whimsy' art style, aligning well with the job's requirement for a soft, emotionally expressive, and calming aesthetic.</div>
+            <div class="note">• A detailed review of the candidate's portfolio would be essential to confirm the precise 'gentle, light-filled, magical' stylistic nuances and to ensure adherence to the 'no crystals' constraint.</div>
+          </div>
+        </div>
+      </div>
+      <div class="heading" style="font-size:14px;margin-top:24px" id="tph">TAILORED CV PREVIEW</div>
+      <div class="card" id="summary"><div class="top"><span>SUMMARY</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div class="body" style="font-size:13px;line-height:1.5">An accomplished Children's Book Illustrator and Character Designer with a proven track record of bringing engaging narratives to life for young audiences. Mirvé excels in crafting whimsical and emotionally expressive illustrations, as demonstrated by multiple best-selling projects and successful cover designs. With strong experience in character consistency and creating artwork tailored for children, Mirvé is well-suited to develop visually compelling and heartwarming stories.</div></div>
+      <div class="card" id="skills" style="margin-top:28px"><div class="top"><span>SKILLS</span><svg class="trash" viewBox="0 0 24 24"><path fill="none" stroke="#FF5252" stroke-width="1.8" d="M6 7h12M9.5 7V5h5v2M7.5 7l.8 12.5h7.4L16.5 7M10.5 10.5v6M13.5 10.5v6"/></svg></div>
+        <div class="body" style="font-size:12px;line-height:1.45">Character Illustrations  |  Character Design  |  Character Consistency  |  Children's Story book illustrations</div></div>
+    </div>
+  </div></div>
+
+  <div id="scrim"></div>
+  <div id="dialog">
+    <div class="hd">TAILORED CV — 93% MATCH <i class="x"></i></div>
+    <hr>
+    <div id="pdfbg"><div id="page">
+      <div class="nm">MIRVÉ</div>
+      <div class="rl">Designer X Developer</div>
+      <div class="ct">Mirve@gmail.com &nbsp;|&nbsp; 100300303033 &nbsp;|&nbsp; Pakistan</div>
+      <div class="sh">PROFESSIONAL SUMMARY</div>
+      <p>An accomplished Children's Book Illustrator and Character Designer with a proven track record of bringing engaging narratives to life for young audiences. Mirvé excels in crafting whimsical and emotionally expressive illustrations, as demonstrated by multiple best-selling projects and successful cover designs. With strong experience in character consistency and creating artwork tailored for children, Mirvé is well-suited to develop visually compelling and heartwarming stories.</p>
+      <div class="sh">EXPERIENCE</div>
+      <div class="rw"><span>Children's Book Illustrations - Deenstory.co</span><span>NOV 2025 - Present</span></div>
+      <div class="sub">UK</div>
+      <div class="ln" style="margin-top:4px">30+ full spread illustrations + book cover deliverd and published in under 30 days<br>Ranked no.1 on etsy<br>best selling ramadan book of 2026 on etsy</div>
+      <div class="sh">SKILLS</div>
+      <div class="ln">Character Illustrations &nbsp;|&nbsp; Character Design &nbsp;|&nbsp; Character Consistency &nbsp;|&nbsp; Children's Story book illustrations</div>
+      <div class="sh">PROJECTS</div>
+      <div class="rw" style="justify-content:flex-start">My First Dua Book</div>
+      <div class="tiny">Children's Book Illustrator & Character Designer | Procreate, Adobe Illustrator, Character Design, Storyboarding, Lineart, Rendering, Typography, Character Illustrations, Character Consistency, Children's Storybook Illustrations</div>
+      <p style="margin-top:3px">Led the visual development for 'My First Dua Book,' crafting over 30 full spread illustrations and a compelling book cover to create an engaging children's narrative for 4-5-year-olds. This project encompassed detailed character design, storyboarding, and consistent visual storytelling, executed with a whimsical style. The book achieved #1 ranking on Etsy and was the best-selling Ramadan book of 2026, demonstrating strong market appeal and audience connection.</p>
+      <div class="rw" style="justify-content:flex-start;margin-top:10px">MOLTEE Multipurpose Whimsy Character & Branding Illustrations</div>
+      <div class="tiny">Lead Character & Branding Illustrator | Character Illustrations, Character Design, Character Consistency, Art Direction, Branding Design, Visual Storytelling, Style Guide Development</div>
+      <p style="margin-top:3px">Developed a distinctive character design and a comprehensive pastel whimsy art style for MOLTEE, specifically tailored for a children's audience and multipurpose branding. Created a versatile central character and visual style guide, ensuring consistent illustration and seamless integration across games, posters, logos, and storybooks to establish a unique brand identity.</p>
+      <div class="sh">LANGUAGES</div>
+      <div class="ln">English</div>
+    </div></div>
+    <div id="pdfbar">
+      <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+    </div>
+  </div>
+
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const JD = ['Timeline:', 'Flexible, but I would like to begin soon.', '• To Apply, Please Include:', '• Portfolio (especially children\'s book work)',
+  '• Your typical process (sketch → revisions → final)', '• Estimated cost for a project of this scope', '• Your availability', '',
+  'I\'m truly excited to find the right creative partner for this project and bring this story to life.', '',
+  'Thank you, and I look forward to seeing your work!', '— Jeanene'];
+$('#jd').innerHTML = JD.map((l) => `<div>${l || '&nbsp;'}</div>`).join('');
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (u) => 1 - Math.pow(1 - u, 3);
+const eio = (u) => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const lerp = (a, b, u) => a + (b - a) * u;
+const S = 1440 / 1690;   // the whole window fits the frame at this scale
+
+// where an element sits in app coordinates (offsets ignore transforms, so this is the true layout)
+function box(el) {
+  let x = 0, y = 0; const w = el.offsetWidth, h = el.offsetHeight;
+  for (let e = el; e && e.id !== 'app'; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+}
+
+// camera keys: [time, zoom, centre x, centre y] in app coordinates; zoom 1 = whole window
+let K;
+function cameraKeys(scrollAfter) {
+  const f = box($('#field')), a = box($('#analyze')), r = box($('#ringrow')), bt = box($('#buttons')), sm = box($('#summary'));
+  const pg = box($('#page'));
+  const sy = (b) => b.cy - scrollAfter;  // results are viewed after the content scrolls
+  return [
+    [0.0, 1, 845, 528], [0.5, 1, 845, 528],
+    [1.2, 1.75, f.x + 440, f.cy], [2.6, 1.8, f.x + 440, f.cy],                   // the pasted brief
+    [3.2, 2.3, a.cx + 150, a.cy - 40], [4.0, 2.35, a.cx + 150, a.cy - 40],      // analyze
+    [4.6, 1.5, 860, a.cy + 60], [5.6, 1.5, 860, a.cy + 40],                     // loading
+    [6.3, 1.6, r.x + 505, sy(r)], [7.2, 1.6, r.x + 505, sy(r)], [9.0, 1.6, r.x + r.w - 560, sy(r)],  // compatibility, read across
+    [9.7, 1.28, sm.cx, sy(sm) + 20], [11.0, 1.32, sm.cx, sy(sm) + 30],          // tailored summary
+    [11.7, 2.4, bt.x + 230, sy(bt)], [12.6, 2.4, bt.x + 230, sy(bt)],           // preview tailored cv
+    [13.3, 1, 845, 528], [13.8, 1, 845, 528],                                   // dialog opens
+    [14.5, 1.75, 845, pg.y + 210], [15.3, 1.75, 845, pg.y + 250],              // the cv, read down the page
+    [16.6, 1.75, 845, pg.y + 600], [17.3, 1, 845, 528],
+  ];
+}
+function camera(t) {
+  if (t <= K[0][0]) return K[0].slice(1);
+  for (let i = 0; i < K.length - 1; i++) {
+    const [t0, z0, x0, y0] = K[i], [t1, z1, x1, y1] = K[i + 1];
+    if (t <= t1) { const u = eio(p(t, t0, t1)); return [Math.exp(lerp(Math.log(z0), Math.log(z1), u)), lerp(x0, x1, u), lerp(y0, y1, u)]; }
+  }
+  return K[K.length - 1].slice(1);
+}
+
+let SCROLL = 0, ready = false;
+function setup() {
+  // measure with everything laid out (hidden parts have no size)
+  ['#results', '#preview', '#export', '#scrim', '#dialog', '#spinner'].forEach((q) => { $(q).style.display = q === '#dialog' ? 'flex' : 'block'; });
+  // how far the canvas scrolls so the results sit in view (the app's SingleChildScrollView)
+  const res = box($('#compat'));
+  SCROLL = Math.max(0, res.y - 330);
+  K = cameraKeys(SCROLL);
+  ready = true;
+}
+
+function render(t) {
+  if (!ready) setup();
+  // --- paste: the brief lands in the field, line by line in a quick cascade
+  const paste = t >= 1.35;
+  $('#field .hint').style.opacity = paste ? 0 : 1;
+  $$('#jd div').forEach((d, i) => { const u = eo(p(t, 1.35 + i * .035, 1.6 + i * .035)); d.style.opacity = u; d.style.transform = `translateY(${(1 - u) * 6}px)`; });
+  $('#field').style.borderBottomColor = t > .9 ? 'rgba(154,154,154,.85)' : 'rgba(154,154,154,.25)';
+
+  // --- analyze click, loading, results
+  const clicked = t >= 3.55, done = t >= 5.6;
+  const an = $('#analyze');
+  an.textContent = clicked && !done ? 'ANALYZING...' : 'ANALYZE MATCH';
+  an.style.background = clicked && !done ? '#9E9E9E' : '#B71C1C';
+  const press = p(t, 3.45, 3.55) - p(t, 3.55, 3.7);
+  an.style.transform = `scale(${1 - press * .05})`;
+  $('#spinner').style.display = clicked && !done ? 'block' : 'none';
+  $('#spinner').style.transform = `rotate(${t * 500}deg)`;
+  ['#preview', '#export'].forEach((s) => { $(s).style.display = done ? 'block' : 'none'; $(s).style.opacity = eo(p(t, 5.6, 5.9)); });
+  $('#results').style.display = done ? 'block' : 'none';
+  $$('#results > *').forEach((c, i) => { const u = eo(p(t, 5.65 + i * .09, 6.05 + i * .09)); c.style.opacity = u; c.style.transform = `translateY(${(1 - u) * 14}px)`; });
+  const sc = eio(p(t, 5.7, 6.4));
+  $('#content').style.transform = `translateY(${-SCROLL * sc}px)`;
+  const rg = eio(p(t, 6.1, 7.3));
+  $('#arc').style.strokeDashoffset = 257.6 * (1 - .93 * rg);
+  $('#pct').textContent = Math.round(93 * rg) + '%';
+
+  // --- preview tailored cv: hover then click opens the dialog
+  const pv = $('#preview');
+  const hov = t >= 11.9 && t < 12.6;
+  pv.style.background = hov ? '#4A4A4A' : '#2A2A2A'; pv.style.color = hov ? '#fff' : '#7A7A7A';
+  pv.style.borderColor = hov ? '#6E6E6E' : 'rgba(79,78,78,.4)';
+  const pp = p(t, 12.35, 12.45) - p(t, 12.45, 12.6);
+  pv.style.transform = `scale(${1 - pp * .05})`;
+  const dl = eo(p(t, 12.6, 12.95));
+  $('#scrim').style.opacity = dl; $('#dialog').style.opacity = dl;
+  $('#dialog').style.transform = `scale(${lerp(.9, 1, dl)})`;
+  $('#scrim').style.display = t >= 12.6 ? 'block' : 'none';
+  $('#dialog').style.display = t >= 12.6 ? 'flex' : 'none';
+
+  // --- cursor: glides along an arc between targets, clicks pulse
+  const a = box($('#analyze')), b = box($('#buttons')), f = box($('#field'));
+  const pvx = b.x + box($('#preview')).x - box($('#buttons')).x + 70;
+  const pts = [[0, 1250, 760], [.5, 1250, 760], [1.0, f.x + 520, f.y + 120], [1.35, f.x + 520, f.y + 120], [3.0, f.x + 520, f.y + 120],
+    [3.4, a.cx + 18, a.cy + 4], [4.3, a.cx + 18, a.cy + 4], [5.0, a.cx + 220, a.cy + 140], [11.2, a.cx + 260, a.cy + 160 - SCROLL],
+    [11.9, pvx, b.cy + 4 - SCROLL], [12.8, pvx, b.cy + 4 - SCROLL], [13.6, 1240, 700], [17.5, 1240, 700]];
+  let cx = pts[0][1], cy = pts[0][2];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ta, xa, ya] = pts[i], [tb, xb, yb] = pts[i + 1];
+    if (t >= ta && t <= tb) { const u = eio(p(t, ta, tb)); cx = lerp(xa, xb, u); cy = lerp(ya, yb, u) - Math.sin(u * Math.PI) * Math.min(60, Math.hypot(xb - xa, yb - ya) * .12); }
+    else if (t > tb) { cx = xb; cy = yb; }
+  }
+  const cdown = (p(t, 3.45, 3.55) - p(t, 3.55, 3.7)) + (p(t, 12.35, 12.45) - p(t, 12.45, 12.6)) + (p(t, .95, 1.05) - p(t, 1.05, 1.2));
+  $('#cursor').style.transform = `translate(${cx - 2}px, ${cy - 2}px) scale(${1 - cdown * .15})`;
+  $('#cursor').style.opacity = 1 - p(t, 13.0, 13.4);
+  let ink = 0;
+  for (const c of [1.0, 3.5, 12.4]) { const u = p(t, c, c + .45); if (u > 0 && u < 1) ink = u; }
+  const ik = $('#ink');
+  ik.style.left = cx + 'px'; ik.style.top = cy + 'px';
+  ik.style.opacity = ink ? (1 - ink) * .7 : 0;
+  ik.style.transform = `scale(${.3 + eo(ink) * .9})`;
+
+  // --- camera
+  const [z, x, y] = camera(t);
+  const s = S * z;
+  let tx = 720 - x * s, ty = 450 - y * s;
+  tx = Math.min(0, Math.max(1440 - 1690 * s, tx)); ty = Math.min(0, Math.max(900 - 1056 * s, ty));  // never past the window edge
+  $('#app').style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+}
+window.render = render;
+document.fonts.ready.then(() => { setup(); render(0); window.ready = true; });
+</script>
+</body></html>

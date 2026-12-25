@@ -1,0 +1,205 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css">
+<style>
+  .hside .brand { font-family:"Avenir Next"; font-size:15px; letter-spacing:3px; padding-left:10px; }
+  .hside .brand small { display:block; font-family:Inter; font-size:9px; letter-spacing:1.5px; color:#8a8a8a; margin-top:6px; }
+  #list { position:absolute; left:24px; top:24px; width:340px; bottom:24px; }
+  #list .hh { font-size:11px; letter-spacing:1.4px; color:#9A9A9A; margin:6px 0 4px 6px; }
+  #list .sub6 { margin:0 0 16px 6px; }
+  .cand { display:flex; align-items:center; gap:12px; padding:14px; border-radius:14px; border:1px solid rgba(79,78,78,.35); background:rgba(0,0,0,.15); margin-bottom:10px; }
+  .cand img, .cand .ph { width:42px; height:42px; border-radius:50%; object-fit:cover; flex:none; background:#2b2b2b; }
+  .cand b { display:block; font-size:12.5px; font-weight:500; }
+  .cand small { display:block; font-size:10px; color:#8a8a8a; margin-top:4px; }
+  .cand .pc { margin-left:auto; font-size:13px; font-weight:600; color:#cfcfcf; }
+  .cand.sel { border-color:rgba(183,28,28,.7); background:rgba(183,28,28,.18); }
+  #prof { position:absolute; left:388px; top:24px; right:24px; bottom:24px; border-radius:20px; background:rgba(0,0,0,.15); border:1px solid rgba(154,154,154,.18); padding:26px 30px; overflow:hidden; }
+  #prof .head { display:flex; align-items:center; gap:18px; }
+  #prof .head img { width:74px; height:74px; border-radius:50%; object-fit:cover; }
+  #prof .head h2 { font-size:22px; font-weight:500; letter-spacing:.3px; }
+  #prof .head p { font-size:11.5px; color:#9a9a9a; margin-top:6px; font-weight:300; }
+  .ver { display:inline-flex; gap:7px; align-items:center; margin-top:8px; padding:0; color:#9a9a9a; font-size:9.5px; letter-spacing:1.1px; }
+  .ver i { width:5px; height:5px; border-radius:50%; background:#9a9a9a; }
+  #short { margin-left:auto; }
+  .grid { display:grid; grid-template-columns: 1.15fr 1fr; gap:16px; margin-top:24px; }
+  .cardx { background:rgba(0,0,0,.15); border:1px solid rgba(154,154,154,.18); border-radius:14px; padding:18px 20px; }
+  .cardx .t { font-size:10px; letter-spacing:1.4px; color:#9a9a9a; display:flex; }
+  .cardx .t em { margin-left:auto; font-style:normal; color:#5f5f5f; letter-spacing:1px; }
+  .sk { display:flex; align-items:center; gap:12px; margin-top:14px; font-size:12px; font-weight:300; color:#d8d8d8; }
+  .sk span { width:120px; }
+  .sk .tr { flex:1; height:6px; border-radius:3px; background:#222; overflow:hidden; }
+  .sk .tr i { display:block; height:100%; width:0; background:rgba(255,255,255,.72); }
+  .sk b { width:30px; text-align:right; font-weight:500; font-size:12px; }
+  .rel { display:flex; gap:22px; align-items:center; margin-top:14px; }
+  .ring { width:112px; height:112px; position:relative; flex:none; }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .ring b { position:absolute; inset:0; display:grid; place-items:center; font-size:22px; font-weight:600; }
+  .rel .st div { font-size:11.5px; color:#cfcfcf; font-weight:300; margin-bottom:10px; }
+  .rel .st div b { color:#fff; font-weight:500; }
+  .subs { display:flex; flex-wrap:wrap; gap:12px 26px; margin-top:16px; }
+  .sub { padding:0; font-size:11.5px; color:#d8d8d8; font-weight:300; display:flex; gap:10px; }
+  .sub b { font-weight:600; color:#fff; }
+  .sub.weak { }
+  .sub.weak b { color:#e57373; }
+  #tip { position:absolute; padding:10px 13px; border-radius:10px; background:#2a2a2a; border:1px solid rgba(79,78,78,.7); font-size:10.5px; color:#e9e4dc; white-space:nowrap; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+  #tip svg { vertical-align:-3px; margin-right:6px; }
+  .cvl { height:7px; border-radius:4px; background:#1f1f1f; margin-top:10px; }
+  .cvl.h { width:40%; background:#3a3a3a; height:9px; margin-top:16px; }
+  .save { margin-top:20px; display:flex; gap:10px; align-items:center; font-size:11px; color:#bdbdbd; }
+  .pj { grid-column:1 / span 2; }
+  .pj .th { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+  .pj .th div { border-radius:10px; overflow:hidden; height:150px; position:relative; }
+  .pj .th img { width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(.9) brightness(1.08); }
+  .pj .th span { position:absolute; left:10px; bottom:9px; font-size:9.5px; letter-spacing:1.1px; color:#fff; text-shadow:0 1px 6px #000; }
+  #empty { position:absolute; left:388px; top:24px; right:24px; bottom:24px; display:grid; place-items:center; font-size:11px; letter-spacing:1.5px; color:rgba(154,154,154,.5); border:1px dashed rgba(154,154,154,.18); border-radius:20px; }
+  .save b { font-size:18px; color:#fff; font-weight:600; margin-right:4px; }
+  /* institution */
+  #inst { position:absolute; inset:0; padding:30px 34px; }
+  #inst h3 { font-size:15px; font-weight:500; letter-spacing:.3px; }
+  #inst .sub6 { margin-bottom:22px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .kpi { background:rgba(0,0,0,.15); border:1px solid rgba(154,154,154,.18); border-radius:14px; padding:18px; }
+  .kpi small { font-size:9.5px; letter-spacing:1.3px; color:#8a8a8a; }
+  .kpi b { display:block; font-size:30px; font-weight:600; margin-top:10px; }
+  .kpi em { font-style:normal; font-size:10px; color:#e3e3e3; }
+  .kpi.warn em { color:#e57373; }
+  #chart { margin-top:16px; height:300px; background:rgba(0,0,0,.15); border:1px solid rgba(154,154,154,.18); border-radius:14px; padding:18px; position:relative; }
+  #chart svg { position:absolute; left:18px; right:18px; top:52px; width:calc(100% - 36px); height:220px; }
+  .live { display:inline-flex; gap:6px; align-items:center; font-size:9.5px; letter-spacing:1.2px; color:#e57373; margin-left:12px; }
+  .live i { width:6px; height:6px; border-radius:50%; background:#F11111; }
+  .rows2 { margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .mini { background:rgba(0,0,0,.15); border:1px solid rgba(154,154,154,.18); border-radius:14px; padding:14px 18px; font-size:11.5px; color:#cfcfcf; font-weight:300; }
+  .mini div { display:flex; padding:8px 0; border-top:1px solid rgba(154,154,154,.1); } .mini div:first-of-type { border-top:0; }
+  .mini div span:last-child { margin-left:auto; color:#fff; font-weight:500; }
+</style></head>
+<body>
+<div id="app">
+  <div id="ws"><img src="img/arch/portrait.jpg"></div>
+  <div class="hside">
+    <div class="brand">KAEL<small>FOR TEAMS · ATELIER NORD</small></div>
+    <div class="nav">
+      <div class="hitem sel" id="n-cand">CANDIDATES</div><div class="hitem">ROLES</div><div class="hitem">SHORTLIST</div>
+      <div class="hitem" id="n-inst" style="margin-top:22px">INSTITUTIONS</div>
+    </div>
+    <div class="mode"></div>
+  </div>
+  <div class="tabs"><span class="lead">Teams</span><div class="tab sel" id="tab1">ARCHITECTURAL DESIGNER <i class="x"></i></div><div class="tab" id="tab2">THE BARTLETT · COHORT</div></div>
+  <div class="hcanvas" id="cv">
+    <div id="list">
+      <div class="hh">ARCHITECTURAL DESIGNER</div><div class="sub6">48 applicants · ranked by verified fit</div>
+      <div class="cand" id="c-el"><img src="img/arch/avatar.jpg"><div><b>Elias Hart</b><small>M.Arch · The Bartlett</small></div><div class="pc">93%</div></div>
+      <div class="cand"><div class="ph"></div><div><b>Candidate 2</b><small>MA Architecture · Manchester</small></div><div class="pc">84%</div></div>
+      <div class="cand"><div class="ph"></div><div><b>Candidate 3</b><small>M.Arch · AA School</small></div><div class="pc">79%</div></div>
+      <div class="cand"><div class="ph"></div><div><b>Candidate 4</b><small>BA Architecture · Westminster</small></div><div class="pc">71%</div></div>
+    </div>
+    <div id="empty">SELECT A CANDIDATE TO SEE THEIR VERIFIED PROFILE</div>
+    <div id="prof">
+      <div class="head"><img src="img/arch/avatar.jpg"><div><h2>Elias Hart</h2><p>Architectural Designer · M.Arch, The Bartlett, UCL · London</p>
+        <div class="ver"><i></i>VERIFIED BY THE BARTLETT · LIVE DATA</div></div>
+        <div id="short" class="btn fill">SHORTLIST</div></div>
+      <div class="grid">
+        <div class="cardx" id="k-soft"><div class="t">SOFT SKILLS<em>FROM 3 YEARS OF COURSEWORK</em></div>
+          <div class="sk"><span>Collaboration</span><div class="tr"><i data-v="92"></i></div><b data-v="92">0</b></div>
+          <div class="sk"><span>Communication</span><div class="tr"><i data-v="88"></i></div><b data-v="88">0</b></div>
+          <div class="sk"><span>Resilience</span><div class="tr"><i data-v="85"></i></div><b data-v="85">0</b></div>
+          <div class="sk"><span>Leadership</span><div class="tr"><i data-v="81"></i></div><b data-v="81">0</b></div></div>
+        <div class="cardx" id="k-rel"><div class="t">RELIABILITY<em>LIVE</em></div>
+          <div class="rel"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#222" stroke-width="8"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#B71C1C" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><b id="pun">0%</b></div>
+            <div class="st"><div><b>141 / 146</b> submissions on time</div><div><b>94%</b> studio attendance</div><div><b>0</b> missed crits in 2 years</div></div></div></div>
+        <div class="cardx" id="k-acad"><div class="t">ACADEMIC STRENGTHS<em>ALL MODULES</em></div>
+          <div class="subs"><div class="sub"><b>A+</b>Design Studio</div><div class="sub"><b>A</b>History &amp; Theory</div><div class="sub"><b>A</b>Thesis</div><div class="sub"><b>B+</b>Technology</div><div class="sub weak" id="weak"><b>C+</b>Structures</div></div></div>
+        <div class="cardx" id="k-cv"><div class="t">CV<em>AUTO-BUILT FROM PERFORMANCE</em></div>
+          <div class="cvl h"></div><div class="cvl" style="width:92%"></div><div class="cvl" style="width:78%"></div><div class="cvl h"></div><div class="cvl" style="width:86%"></div><div class="cvl" style="width:64%"></div>
+          <div class="save"><b>4</b>interview rounds you can skip · fit verified from real work</div></div>
+        <div class="cardx pj" id="k-pj"><div class="t">PROJECTS<em>PULLED FROM COURSEWORK &amp; PORTFOLIO</em></div>
+          <div class="th"><div><img src="img/brut/c0.jpg"><span>CONCRETE NOCTURNE</span></div><div><img src="img/brut/c2.jpg"><span>STAIR STUDIES</span></div><div><img src="img/brut/c4.jpg"><span>SUNKEN COURT</span></div><div><img src="img/arch/w1.jpg"><span>ATRIUM LIBRARY</span></div></div></div>
+      </div>
+      <div id="tip"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-7" fill="none" stroke="#e3e3e3" stroke-width="2.2"/></svg>Improving: C → B− over the last 3 tests</div>
+    </div>
+    <div id="inst">
+      <h3>The Bartlett · M.Arch cohort <span class="live"><i></i>LIVE</span></h3><div class="sub6">Every student's notes, submissions and grades, synced from KAEL</div>
+      <div class="kpis">
+        <div class="kpi"><small>STUDENTS</small><b id="v0">0</b><em>all on KAEL</em></div>
+        <div class="kpi"><small>ON-TIME SUBMISSIONS</small><b id="v1">0%</b><em>↑ 6% this term</em></div>
+        <div class="kpi"><small>AVG ATTENDANCE</small><b id="v2">0%</b><em>↑ 3% this term</em></div>
+        <div class="kpi warn"><small>NEED SUPPORT</small><b id="v3">0</b><em>flagged early</em></div>
+      </div>
+      <div id="chart"><div class="t" style="font-size:10px;letter-spacing:1.4px;color:#9a9a9a">SUBMISSIONS THIS TERM</div>
+        <svg viewBox="0 0 1000 220" preserveAspectRatio="none"><path id="area" d="" fill="rgba(183,28,28,.18)"/><path id="line" d="" fill="none" stroke="#E53935" stroke-width="3"/></svg></div>
+      <div class="rows2">
+        <div class="mini"><div><span>Studio 4 crit boards</span><span>92% done</span></div><div><span>Structures II test</span><span>Tue 10:00</span></div><div><span>Thesis proposals</span><span>178 / 186</span></div></div>
+        <div class="mini"><div><span>Graduates hired via KAEL</span><span>61%</span></div><div><span>Avg. time to first offer</span><span>5 weeks</span></div><div><span>Employers on KAEL</span><span>240</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, back, lerp, $, $$, box, shift, union, fit, WIDE } = KAEL;
+const T = { pick: 1.7, cards: 2.3, weak: 7.4, short: 9.4, inst: 11.6, end: 17.4 };
+const PTS = [62, 66, 64, 71, 74, 72, 78, 81, 79, 84, 86, 85, 89, 91];
+window.FILM = {
+  duration: T.end,
+  cursorStart: { x: 900, y: 860 },
+  measure() { $('#inst').style.display = 'block'; },
+  beats() {
+    const c = box('#c-el'), w = box('#weak'), s = box('#short'), t2 = box('#tab2');
+    const PR = fit(box('#prof'), { pad: 20, max: 1.3 });
+    return [
+      { t: 0, shot: WIDE },
+      { t: T.pick, act: 'click', shot: WIDE, cursor: { x: c.cx - 40, y: c.cy + 4 } },
+      { t: T.cards + 1.0, shot: PR },
+      { t: T.weak, shot: PR, cursor: { x: w.cx + 10, y: w.cy + 6 } },
+      { t: T.short, act: 'click', shot: PR, cursor: { x: s.cx + 4, y: s.cy + 3 } },
+      { t: T.inst, act: 'click', shot: WIDE, cursor: { x: t2.cx + 6, y: t2.cy + 3 } },
+    ];
+  },
+  scene(t) {
+    $('#c-el').classList.toggle('sel', t >= T.pick);
+    const pp = eo(p(t, T.pick + .1, T.pick + .5));
+    $('#empty').style.opacity = 1 - pp;
+    $('#prof').style.opacity = pp; $('#prof').style.transform = `translateY(${(1 - pp) * 16}px)`;
+    // cards come in one after another, values count up
+    ['#k-soft', '#k-rel', '#k-acad', '#k-cv', '#k-pj'].forEach((q, i) => {
+      const u = eo(p(t, T.cards + i * .45, T.cards + i * .45 + .45));
+      $(q).style.opacity = u; $(q).style.transform = `translateY(${(1 - u) * 14}px)`;
+    });
+    $$('#k-soft .sk').forEach((r, i) => {
+      const u = eo(p(t, T.cards + .3 + i * .18, T.cards + 1.5 + i * .18)), v = +r.querySelector('i').dataset.v;
+      r.querySelector('i').style.width = v * u + '%'; r.querySelector('b').textContent = Math.round(v * u);
+    });
+    const r = eo(p(t, T.cards + .8, T.cards + 2.2));
+    $('#arc').style.strokeDashoffset = 276.5 * (1 - .97 * r); $('#pun').textContent = Math.round(97 * r) + '%';
+    $$('#k-cv .cvl').forEach((l, i) => { l.style.opacity = p(t, T.cards + 1.6 + i * .18, T.cards + 1.9 + i * .18); });
+    $('#k-cv .save').style.opacity = p(t, T.cards + 2.9, T.cards + 3.3);
+    // hovering the weak subject explains it
+    const tp = eo(p(t, T.weak + .1, T.weak + .4)) * (1 - p(t, T.short - .6, T.short - .3));
+    const w = box('#weak'), pr = box('#prof');
+    $('#tip').style.left = (w.x - pr.x - 30) + 'px'; $('#tip').style.top = (w.y - pr.y + 52) + 'px';
+    $('#tip').style.opacity = tp; $('#tip').style.transform = `translateY(${(1 - tp) * 6}px)`;
+    const sh = t >= T.short;
+    $('#short').textContent = sh ? 'SHORTLISTED ✓' : 'SHORTLIST';
+    $('#short').style.background = sh ? '#e3e3e3' : '#B71C1C'; $('#short').style.color = sh ? '#111' : '#fff';
+    // institution view
+    const iu = eo(p(t, T.inst + .1, T.inst + .5));
+    $('#inst').style.opacity = iu; $('#inst').style.transform = `translateY(${(1 - iu) * 16}px)`;
+    ['#list', '#prof', '#empty'].forEach((q) => { const el = $(q); el.style.opacity = (el.style.opacity === '' ? 1 : +el.style.opacity) * (1 - iu); });
+    $('#tab1').classList.toggle('sel', t < T.inst); $('#tab2').classList.toggle('sel', t >= T.inst);
+    $('#n-cand').classList.toggle('sel', t < T.inst); $('#n-inst').classList.toggle('sel', t >= T.inst);
+    const k = eo(p(t, T.inst + .5, T.inst + 2));
+    $('#v0').textContent = Math.round(186 * k); $('#v1').textContent = Math.round(89 * k) + '%';
+    $('#v2').textContent = Math.round(92 * k) + '%'; $('#v3').textContent = Math.round(7 * k);
+    // live line: draws in, then keeps ticking
+    const n = PTS.length, dr = p(t, T.inst + .6, T.inst + 2.6), live = Math.max(0, t - T.inst - 2.6);
+    const pts = PTS.map((v, i) => [i / (n - 1) * 1000, 220 - (v + (i === n - 1 ? Math.sin(live * 3) * 1.5 + live * 1.2 : 0) - 50) * 4]);
+    const m = Math.max(2, Math.ceil(dr * n));
+    let d = pts.slice(0, m).map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ');
+    $('#line').setAttribute('d', d);
+    $('#area').setAttribute('d', d + ` L${pts[m - 1][0]} 220 L0 220 Z`);
+  },
+};
+KAEL.start();
+</script>
+</body></html>

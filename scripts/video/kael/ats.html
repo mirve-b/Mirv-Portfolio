@@ -1,0 +1,167 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css"><link rel="stylesheet" href="cvpage.css">
+<style>
+  .row2 { display:flex; gap:16px; } .row2 > * { flex:1; }
+  .fld .lb.big { font-size:12px; padding-top:14px; color:rgba(154,154,154,.65); }
+  .sumhead { display:flex; align-items:center; margin-top:22px; }
+  .sumhead span { flex:1; font-size:12px; font-weight:300; color:rgba(154,154,154,.8); }
+  .regen { display:flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid rgba(154,154,154,.35); border-radius:20px; font-size:10px; letter-spacing:1.2px; color:#9A9A9A; font-weight:300; }
+  #sum { margin-top:6px; border-bottom:1px solid rgba(154,154,154,.25); padding-bottom:30px; position:relative; }
+  #sum .lb { font-size:9px; font-weight:300; color:rgba(154,154,154,.65); }
+  #sum .v { font-size:13px; font-weight:300; color:#cfcfcf; line-height:22px; margin-top:4px; min-height:66px; }
+  .shim { position:absolute; left:0; right:0; top:18px; height:66px; border-radius:6px;
+          background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.07) 40%,transparent 80%); background-size:300% 100%; }
+  .savep { margin:22px auto 0; width:max-content; display:flex; align-items:center; gap:10px; padding:9px 20px; border:1px solid rgba(154,154,154,.35); border-radius:20px; font-size:10px; letter-spacing:1.2px; color:#9A9A9A; font-weight:300; }
+  #dialog { position:absolute; left:495px; top:78px; width:700px; height:900px; background:#121212; border-radius:28px; overflow:hidden;
+            box-shadow:0 24px 60px rgba(0,0,0,.5); display:flex; flex-direction:column; }
+  #dialog .hd { height:72px; padding:16px; display:flex; align-items:center; font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,.54); flex:none; }
+  #dialog .hd .x { margin-left:auto; margin-right:12px; width:16px; height:16px; color:rgba(255,255,255,.54); }
+  #dialog .hd .x::before,#dialog .hd .x::after { left:7.4px; height:16px; width:2px; }
+  #dialog hr { border:0; height:1px; background:rgba(255,255,255,.1); flex:none; }
+  #pdfbg { flex:1; background:#e4e4e4; position:relative; overflow:hidden; }
+  #pdfbar { height:46px; background:#2b2b2b; display:flex; align-items:center; justify-content:space-around; flex:none; }
+  #pdfbar svg { width:22px; height:22px; fill:#eee; }
+  #page { height:auto; min-height:877px; }
+  #blank { position:absolute; left:20px; top:12px; width:620px; height:877px; background:linear-gradient(180deg,#fff,#d9d9d9); }
+  #pdfspin { position:absolute; left:318px; top:380px; width:24px; height:24px; }
+</style></head>
+<body>
+<div id="app">
+  <div class="cvside">
+    <div class="av"><img src="img/arch/avatar.jpg"></div>
+    <div class="nm">ELIAS HART</div>
+    <div class="nav">
+      <div class="item sel">PROFILE</div><div class="item">EXPERIENCE</div><div class="item">PROJECTS</div>
+      <div class="item">SKILLS</div><div class="item">EDUCATION</div><div class="item">CERTIFICATIONS</div>
+    </div>
+    <div class="div"></div>
+    <div class="item act">JOB MATCH</div><div class="item act" id="prev">PREVIEW ATS CV</div><div class="item act">EXPORT CV</div>
+  </div>
+  <div class="tabs"><span class="lead">CV</span><div class="tab sel">PROFILE <i class="x"></i></div><i class="x exit"></i></div>
+  <div class="cvcanvas"><div class="inner">
+    <div class="h" style="font-size:16px">PROFILE</div>
+    <div class="sub6">Your contact details and professional summary appear at the top of your CV.</div>
+    <div class="fld" style="margin-top:20px"><div class="lb">Full Name</div><div class="v">Elias Hart</div></div>
+    <div class="fld"><div class="lb">Professional Title</div><div class="v">Architectural Designer</div></div>
+    <div class="row2"><div class="fld"><div class="lb">Country / Location</div><div class="v">London, UK</div></div><div class="fld"><div class="lb">Phone</div><div class="v">+44 7700 900412</div></div></div>
+    <div class="fld"><div class="lb">Email</div><div class="v">elias@hartstudio.co</div></div>
+    <div class="fld"><div class="lb big">LinkedIn URL</div></div>
+    <div class="fld"><div class="lb big">Website / Portfolio URL</div></div>
+    <div class="sumhead" id="sumhead"><span>Professional Summary</span>
+      <div class="regen" id="regen"><svg width="13" height="13" viewBox="0 0 24 24"><path fill="#9A9A9A" d="M9 2l1.6 4.4L15 8l-4.4 1.6L9 14l-1.6-4.4L3 8l4.4-1.6zM17 12l1 2.6 2.6 1-2.6 1L17 19l-1-2.4-2.6-1 2.6-1z"/></svg>REGENERATE BIO</div></div>
+    <div id="sum"><div class="lb">Write a brief ATS-friendly summary</div><div class="v" id="sumv"></div><div class="shim" id="shim"></div></div>
+    <div class="savep" id="savep"><svg width="12" height="12" viewBox="0 0 24 24"><path fill="none" stroke="#9A9A9A" stroke-width="2" d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg>SAVE PROFILE</div>
+  </div></div>
+
+  <div class="scrim" id="scrim"></div>
+  <div id="dialog">
+    <div class="hd">ATS CV PREVIEW <i class="x"></i></div><hr>
+    <div id="pdfbg">
+      <div id="page" class="cvpdf">
+        <div class="nm">ELIAS HART</div><div class="rl">Architectural Designer</div>
+        <div class="ct">elias@hartstudio.co &nbsp;|&nbsp; +44 7700 900412 &nbsp;|&nbsp; London, UK</div>
+        <div class="sh" id="pg-sum">PROFESSIONAL SUMMARY</div>
+        <p>Architectural designer with an M.Arch (Distinction) from the Bartlett and two years leading concept design at Foster &amp; Lowe Studio. I specialise in brutalist, material-honest public buildings, pairing strong competition storytelling with precise BIM delivery in Revit and Rhino. My work balances heavy form, natural light and the needs of the communities who use it.</p>
+        <div class="sh">EXPERIENCE</div>
+        <div class="rw"><span>Architectural Designer - Foster &amp; Lowe Studio</span><span>SEP 2024 - Present</span></div>
+        <div class="sb">London</div>
+        <div class="ln" style="margin-top:4px">Led concept design for a 4,200 m² brutalist cultural centre<br>Competition scheme awarded 1st place in an international open call<br>Coordinated BIM models across 3 consultant teams</div>
+        <div class="sh" id="pg-edu">EDUCATION</div>
+        <div class="rw"><span>The Bartlett, UCL</span><span>JUNE 2024</span></div>
+        <div class="ln" style="margin-top:2px">Postgraduate, M.Arch Architecture<br>Grade: Distinction</div>
+        <div class="rw" style="margin-top:9px"><span>University of Westminster</span><span>2021</span></div>
+        <div class="ln" style="margin-top:2px">Undergraduate, BA Architecture<br>Grade: First Class Honours<br>RIBA President's Medals nominee 2021</div>
+        <div class="sh" id="pg-skills">SKILLS</div>
+        <div class="ln">Revit &nbsp;|&nbsp; Rhino &nbsp;|&nbsp; Grasshopper &nbsp;|&nbsp; AutoCAD &nbsp;|&nbsp; Enscape &nbsp;|&nbsp; BIM Coordination &nbsp;|&nbsp; Concept Design &nbsp;|&nbsp; Competition Boards &nbsp;|&nbsp; Physical Modelling</div>
+        <div class="sh" id="pg-proj">PROJECTS</div>
+        <div class="rw">Concrete Nocturne</div>
+        <div class="tiny">Lead Concept Designer | Brutalism, Cultural Buildings, Daylight Design, Revit, Rhino, Physical Modelling, Competition Boards</div>
+        <p style="margin-top:3px">Designed "Concrete Nocturne," a 4,200 m² brutalist cultural centre conceived around the building at night: heavy board-formed concrete volumes cut by slots of warm light, a sunken courtyard and a monumental public stair. The scheme won 1st place in an international open competition.</p>
+        <div class="rw" style="margin-top:10px">Casa Oliva</div>
+        <div class="tiny">Project Architect | Residential, Timber Facades, Passive Design, Revit, Enscape</div>
+        <p style="margin-top:3px">Delivered a Mediterranean family villa with a slatted timber facade and deep shaded terraces, taking it from planning to completion and cutting cooling loads by 40% through passive design.</p>
+        <div class="sh">LANGUAGES</div><div class="ln">English</div>
+      </div>
+      <div id="blank"></div>
+      <svg id="pdfspin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#B71C1C" stroke-width="2.5" stroke-dasharray="18 50"/></svg>
+    </div>
+    <div id="pdfbar">
+      <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+    </div>
+  </div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, lerp, $, $$, box, shift, union, fit, WIDE, press, typed, typeEnd } = KAEL;
+const BIO = "Architectural designer with an M.Arch (Distinction) from the Bartlett and two years leading concept design at Foster & Lowe Studio. I specialise in brutalist, material-honest public buildings, pairing strong competition storytelling with precise BIM delivery in Revit and Rhino. My work balances heavy form, natural light and the needs of the communities who use it.";
+const OLD = 'Architect. I design concrete buildings and public spaces.';
+const T = { regen: 1.9, write: 3.1, save: 0, prev: 0, open: 0, ready: 0, top: 0, mid: 0, scroll: 0, low: 0 };
+T.wrote = typeEnd(BIO, T.write, 120);
+T.save = T.wrote + .8; T.prev = T.save + 1.5; T.open = T.prev + .15; T.ready = T.open + .9;
+T.top = T.ready + .7; T.mid = T.top + 1.9; T.scroll = T.mid + 1.6; T.low = T.scroll + .5;
+let SCROLLPG = 0;
+
+window.FILM = {
+  duration: T.low + 2.6,
+  cursorStart: { x: 1240, y: 300 },
+  measure() { $('#scrim').style.display = 'block'; $('#dialog').style.display = 'flex'; $('#sumv').textContent = BIO;
+    SCROLLPG = box('#pg-proj').y - box('#page').y - 120; },
+  reset() { $('#sumv').textContent = ''; },
+  beats() {
+    const rg = box('#regen'), sm = box('#sum'), sh = box('#sumhead'), sv = box('#savep'), pv = box('#prev');
+    const pg = box('#page'), dl = box('#dialog');
+    const sec = (a, b) => { const ya = box(a).y, yb = b ? box(b).y : ya + 300; return { x: pg.x, y: ya - 30, w: pg.w, h: yb - ya + 10, cx: pg.cx, cy: (ya + yb) / 2 - 10 }; };
+    const prj = sec('#pg-proj'); const prjUp = shift(prj, 0, -SCROLLPG);
+    const BIO = fit(union(sh, sm, sv), { pad: 50 }), DLG = fit(dl, { pad: 40 });
+    return [
+      { t: 0, shot: WIDE },
+      // regenerate the bio: frame the summary with its button
+      { t: T.regen, act: 'click', shot: BIO, cursor: { x: rg.cx + 4, y: rg.cy + 3 } },
+      // save the profile: the summary above, the button below
+      { t: T.save, act: 'click', shot: BIO, cursor: { x: sv.cx + 4, y: sv.cy + 3 } },
+      // preview the ATS CV from the sidebar
+      { t: T.prev, act: 'click', shot: WIDE, cursor: { x: pv.cx + 8, y: pv.cy + 3 } },
+      // the preview opens and renders
+      { t: T.ready, shot: DLG, lead: .5 },
+      // read: header and summary, then education and skills, then the projects as the page scrolls
+      { t: T.top, shot: DLG },
+      { t: T.mid, shot: DLG },
+      { t: T.low, shot: DLG },
+    ];
+  },
+  cursorOpacity: (t) => 1 - p(t, T.open + .2, T.open + .6),
+  scene(t) {
+    // regenerate: the old line clears, a shimmer while Kael writes, then the new bio streams in
+    $('#regen').style.transform = `scale(${1 - press(t, T.regen) * .06})`;
+    $('#regen').style.color = t > T.regen - .3 && t < T.write ? '#fff' : '';
+    const sv = $('#sumv');
+    if (t < T.regen + .1) sv.textContent = OLD;
+    else if (t < T.write) sv.textContent = '';
+    else sv.textContent = typed(BIO, T.write, t, 120);
+    const sh = $('#shim');
+    sh.style.opacity = t > T.regen + .1 && t < T.write + .1 ? 1 : 0;
+    sh.style.backgroundPosition = `${100 - ((t - T.regen) / .9 % 1) * 200}% 0`;
+    $('#savep').style.transform = `scale(${1 - press(t, T.save) * .06})`;
+    $('#savep').style.color = t > T.save - .3 && t < T.save + .4 ? '#fff' : '';
+    $('#prev').style.color = t > T.prev - .35 && t < T.open + .3 ? '#fff' : '';
+    $('#prev').style.fontWeight = t > T.prev - .35 && t < T.open + .3 ? 700 : 400;
+
+    const on = t >= T.open;
+    $('#scrim').style.display = on ? 'block' : 'none';
+    $('#dialog').style.display = on ? 'flex' : 'none';
+    const dl = eo(p(t, T.open, T.open + .35));
+    $('#scrim').style.opacity = dl; $('#dialog').style.opacity = dl; $('#dialog').style.transform = `scale(${lerp(.92, 1, dl)})`;
+    // the pdf renders: a blank page with a spinner, then the page
+    const r = p(t, T.ready - .15, T.ready + .15);
+    $('#blank').style.opacity = 1 - r; $('#pdfspin').style.opacity = 1 - r;
+    $('#pdfspin').style.transform = `rotate(${t * 520}deg)`;
+    $('#page').style.transform = `translateY(${-SCROLLPG * eio(p(t, T.scroll - .4, T.scroll + .5))}px)`;
+  },
+};
+KAEL.start();
+</script>
+</body></html>

@@ -1,0 +1,103 @@
+/* KAEL's UI, rebuilt from the Flutter source (kael_theme.dart and the screen widgets) at the app's logical
+   size, 1690 x 1056. Colours, radii, paddings and type follow the source; layout matches the recordings. */
+@font-face { font-family:Inter; src:url(Inter.ttf); font-weight:100 900; }
+@font-face { font-family:"Avenir Next"; src:url(Avenir.ttf); }
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:1440px; height:900px; overflow:hidden; background:#121212; }
+body { font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; color:#fff; }
+#app { position:absolute; left:0; top:0; width:1690px; height:1056px; background:#1E1E1E; transform-origin:0 0; overflow:hidden; }
+img { display:block; }
+.abs { position:absolute; }
+
+/* ---------- workspace background (workspace_background.dart: banner or pfp, blurred, fading to #121212) */
+#ws { position:absolute; inset:0; background:#121212; overflow:hidden; }
+#ws img { position:absolute; inset:-8px; width:calc(100% + 16px); height:calc(100% + 16px); object-fit:cover; object-position:top; filter:blur(3px); }
+/* 0-6% pure image, 6-46% fade, 46-100% solid (the stops in workspace_background.dart) */
+#ws::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(18,18,18,0) 0%, rgba(18,18,18,0) 6%,
+  rgba(18,18,18,.05) 12%, rgba(18,18,18,.12) 18%, rgba(18,18,18,.22) 24%, rgba(18,18,18,.35) 30%, rgba(18,18,18,.5) 36%,
+  rgba(18,18,18,.66) 40%, rgba(18,18,18,.82) 44%, rgba(18,18,18,.94) 46%, #121212 49%, #121212 100%); }
+
+/* ---------- CV sidebar (cv_sidebar.dart) */
+.cvside { position:absolute; left:25px; top:30px; width:220px; height:996px; background:#000; border-radius:25px;
+          border:1.5px solid rgb(79,78,78); padding:40px 16px; display:flex; flex-direction:column; align-items:center; }
+.cvside .av { width:88px; height:88px; border-radius:50%; overflow:hidden; margin-top:3px; }
+.cvside .av img { width:100%; height:100%; object-fit:cover; }
+.cvside .nm { margin-top:18px; font-size:13px; font-weight:700; letter-spacing:1.5px; }
+.cvside .nav { margin-top:40px; align-self:stretch; flex:1; }
+.item { padding:10px 12px; margin-bottom:8px; border-radius:12px; font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,.24); white-space:nowrap; }
+.item.sel { background:rgba(183,28,28,.35); color:#fff; font-weight:700; }
+.cvside .div { align-self:stretch; height:30px; position:relative; }
+.cvside .div::after { content:''; position:absolute; left:0; right:0; top:14.5px; height:1px; background:rgba(79,78,78,.4); }
+.item.act { color:rgba(255,255,255,.7); }
+
+/* ---------- home sidebar (home_sidebar.dart) */
+.hside { position:absolute; left:25px; top:30px; width:220px; height:996px; background:#000; border-radius:25px;
+         border:1.5px solid rgb(79,78,78); padding:40px 15px; }
+.hside .who { display:flex; align-items:center; gap:12px; padding-left:8px; }
+.hside .who .av { width:40px; height:40px; border-radius:50%; overflow:hidden; flex:none; }
+.hside .who .av img { width:100%; height:100%; object-fit:cover; }
+.hside .who b { display:block; font-size:12.5px; font-weight:500; letter-spacing:.6px; }
+.hside .who small { display:block; font-size:10px; color:#9A9A9A; margin-top:3px; }
+.hside .nav { margin-top:62px; }
+.hitem { padding:11px 12px; margin-bottom:8px; border-radius:10px; font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,.7); display:flex; align-items:center; white-space:nowrap; }
+.hitem.sel { background:rgba(183,28,28,.35); color:#fff; font-weight:700; border:1px solid rgba(183,28,28,.6); }
+.hitem .chev { margin-left:auto; width:7px; height:7px; border-left:1.5px solid #e57373; border-top:1.5px solid #e57373; transform:rotate(45deg) translate(2px,2px); }
+.hsub { margin:-2px 0 8px 12px; padding:8px 10px; border-radius:8px; font-size:10.5px; color:rgba(255,255,255,.85); white-space:nowrap; }
+.hsub.sel { background:rgba(183,28,28,.3); border:1px solid rgba(183,28,28,.6); font-weight:600; color:#fff; }
+.hside .mode { position:absolute; left:26px; bottom:28px; width:22px; height:22px; border-radius:50%; background:#fff; }
+.hside .mode::after { content:''; position:absolute; inset:6px; border-radius:50%; background:#000; }
+
+/* ---------- tab bar (kael_tab_bar.dart) */
+.tabs { position:absolute; left:265px; top:30px; width:1400px; height:50px; background:rgb(24,24,24); border-radius:15px;
+        border:1px solid rgba(79,78,78,.5); padding:0 15px; display:flex; align-items:center; }
+.tabs .lead { color:#9A9A9A; font-size:11px; margin-right:15px; }
+.tab { display:flex; align-items:center; gap:8px; padding:6px 12px; margin-right:8px; border-radius:8px; font-size:11px; letter-spacing:1.5px;
+       color:rgba(255,255,255,.24); border:1px solid transparent; white-space:nowrap; }
+.tab.sel { background:rgba(183,28,28,.35); color:#fff; }
+.tab.home { letter-spacing:.3px; font-weight:600; }
+.x { width:12px; height:12px; position:relative; display:inline-block; color:rgba(255,255,255,.3); }
+.x::before,.x::after { content:''; position:absolute; left:5.4px; top:0; width:1.3px; height:12px; background:currentColor; transform:rotate(45deg); }
+.x::after { transform:rotate(-45deg); }
+.tabs .exit { margin-left:auto; width:18px; height:18px; color:rgba(255,255,255,.24); }
+.tabs .exit::before,.tabs .exit::after { left:8.3px; height:18px; }
+
+/* ---------- canvases */
+.cvcanvas { position:absolute; left:265px; top:100px; width:1400px; height:926px; background:rgba(0,0,0,.82); border-radius:25px;
+            border:1px solid rgba(79,78,78,.4); overflow:hidden; }
+.hcanvas { position:absolute; left:265px; top:100px; width:1400px; height:926px; background:rgba(20,20,20,.55); border-radius:25px;
+           border:1px solid rgba(79,78,78,.4); overflow:hidden; backdrop-filter:blur(18px); }
+.inner { position:absolute; left:48px; right:48px; top:40px; }
+
+/* ---------- CV editor type (cv_ui_helpers.dart: heading 400, body 300, text #9A9A9A) */
+.h { font-weight:400; letter-spacing:1.2px; color:#9A9A9A; }
+.b { font-weight:300; color:#9A9A9A; }
+.sub6 { font-size:12px; font-weight:300; color:rgba(154,154,154,.6); margin-top:4px; }
+.fld { position:relative; margin-top:12px; border-bottom:1px solid rgba(154,154,154,.25); padding:0 0 7px; min-height:40px; }
+.fld.on { border-bottom-color:rgba(154,154,154,.85); }
+.fld .lb { font-size:9px; font-weight:300; color:rgba(154,154,154,.65); height:13px; }
+.fld .lb.big { font-size:12px; height:auto; padding-top:12px; }
+.fld .v { font-size:13px; font-weight:300; color:#cfcfcf; min-height:18px; white-space:pre-wrap; line-height:18px; }
+.caret { display:inline-block; width:1px; height:14px; background:#ddd; vertical-align:-2px; margin-left:1px; }
+.card { margin-top:16px; padding:20px; background:#000; border:1px solid rgba(154,154,154,.2); border-radius:10px; }
+.card .top { display:flex; align-items:center; height:40px; margin:-8px 0 0; }
+.card .top span { flex:1; font-size:11px; font-weight:300; letter-spacing:1.1px; color:#9A9A9A; }
+.trash { width:18px; height:18px; margin-right:11px; }
+.addbtn { display:flex; align-items:center; gap:8px; padding:9px 14px; border:1px solid rgba(154,154,154,.35); border-radius:20px; font-size:11px; font-weight:300; letter-spacing:1.2px; color:#9A9A9A; }
+.check { width:16px; height:16px; border-radius:3px; border:1.5px solid #7a7a7a; position:relative; }
+.check.on { background:#9A9A9A; border-color:#9A9A9A; }
+.check.on::after { content:''; position:absolute; left:4.5px; top:1px; width:4px; height:8px; border:solid #000; border-width:0 2px 2px 0; transform:rotate(45deg); }
+
+/* ---------- buttons */
+.btn { padding:10px 18px; border-radius:12px; font-size:10px; font-weight:700; letter-spacing:1.1px; border:1px solid transparent; white-space:nowrap; line-height:14px; display:inline-block; }
+.btn.fill { background:#B71C1C; color:#fff; }
+.btn.ghost { background:#2A2A2A; color:#7A7A7A; border-color:rgba(79,78,78,.4); }
+.pill { padding:6px 14px; border-radius:20px; background:#2A2A2A; color:#7A7A7A; font-size:10px; letter-spacing:1.1px; border:1px solid rgba(79,78,78,.4); white-space:nowrap; }
+
+/* ---------- dialogs */
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.54); }
+.alert { position:absolute; background:#2a2a2a; border-radius:20px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,.5); }
+
+/* ---------- cursor */
+#cursor { position:absolute; left:0; top:0; width:20px; height:30px; pointer-events:none; transform-origin:3px 2px; z-index:50; }
+#ink { position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; border:2px solid rgba(255,255,255,.9); pointer-events:none; z-index:49; }
+#ibeam { position:absolute; left:0; top:0; width:10px; height:18px; pointer-events:none; z-index:50; opacity:0; }

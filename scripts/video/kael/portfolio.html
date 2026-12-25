@@ -1,0 +1,484 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css">
+<style>
+  /* geometry from the Portfolio recording (1152x720), scaled to the app's logical 1690x1056 */
+  #tint { position:absolute; inset:0; opacity:0; }
+  .hside .nav { margin-top:62px; }
+  .hsub.plain { color:rgba(255,255,255,.85); font-size:11px; margin:0 0 6px 14px; padding:9px 10px; }
+  .tabs .tl { font-size:11px; color:#9A9A9A; letter-spacing:.3px; }
+  #canvas { top:107px; height:857px; left:267px; width:1396px; }
+  #style { position:absolute; left:267px; top:976px; width:1396px; height:49px; border-radius:18px; background:rgba(20,20,20,.55); border:1px solid rgba(79,78,78,.4);
+           display:flex; align-items:center; justify-content:center; gap:12px; }
+  #style .lb { font-size:11px; letter-spacing:2px; color:rgba(255,255,255,.4); margin-right:14px; }
+  #style .pill { font-size:11px; padding:5px 20px; }
+  /* empty state (portfolio_empty_state.dart) */
+  #empty { position:absolute; inset:0; text-align:center; }
+  #empty .ic { position:absolute; left:681px; top:194px; }
+  #empty .t1 { position:absolute; left:0; right:0; top:266px; font-size:14px; letter-spacing:3.5px; color:rgba(255,255,255,.75); }
+  #empty .t2 { position:absolute; left:0; right:0; top:297px; font-size:11px; color:rgba(255,255,255,.14); letter-spacing:.4px; }
+  #empty .t3 { position:absolute; left:0; right:0; top:344px; font-size:11px; letter-spacing:2.2px; color:rgba(255,255,255,.6); }
+  .tpl { position:absolute; top:374px; width:200px; height:230px; border-radius:12px; background:#2c2c2c; border:2px solid rgba(255,255,255,.2); padding:10px; }
+  .tpl.sel { border-color:#B71C1C; box-shadow:0 0 0 1px rgba(183,28,28,.4); }
+  .tpl .lay { position:relative; height:180px; }
+  .tpl .lay i { position:absolute; background:#151515; border:2px solid #3a3a3a; border-radius:4px; }
+  .tpl .nm { text-align:center; margin-top:8px; font-size:9.5px; letter-spacing:1.6px; color:rgba(255,255,255,.4); font-weight:600; }
+  .tpl.sel .nm { color:#fff; }
+  #gen { position:absolute; left:565px; top:638px; width:267px; height:43px; border-radius:22px; background:#B71C1C; color:#fff; font-size:11px; font-weight:600; letter-spacing:1.6px;
+         display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(183,28,28,.3); }
+  /* the portfolio (template 1) */
+  #pf { position:absolute; inset:0; }
+  #banner { position:absolute; left:66px; top:45px; width:1265px; height:180px; border-radius:14px; overflow:hidden; background:#000; }
+  #banner img { width:100%; height:100%; object-fit:cover; }
+  #banner .pen { position:absolute; right:24px; bottom:22px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,.6); }
+  #pfav { position:absolute; left:97px; top:178px; width:96px; height:96px; border-radius:50%; overflow:hidden; border:2px solid rgba(255,255,255,.1); }
+  #pfav img { width:100%; height:100%; object-fit:cover; }
+  #pfname { position:absolute; left:211px; top:238px; font-size:17px; color:#fff; }
+  #pfrole { position:absolute; left:95px; top:290px; font-size:31px; font-weight:500; letter-spacing:.4px; color:#fff; }
+  .ph { font-size:13.5px; font-weight:700; letter-spacing:2.2px; color:#fff; }
+  #about { position:absolute; left:95px; top:351px; width:771px; }
+  #about p { margin-top:10px; font-size:14.8px; line-height:21.5px; color:rgba(255,255,255,.7); letter-spacing:.2px; }
+  #photo { position:absolute; left:914px; top:342px; width:387px; height:179px; border-radius:12px; background:#0b0b0b; border:1px solid rgba(255,255,255,.05); overflow:hidden; }
+  #photo img { width:100%; height:100%; object-fit:cover; object-position:center 30%; }
+  #addimg { position:absolute; right:16px; bottom:15px; padding:6px 14px; border-radius:14px; background:#2a2a2a; border:1px solid rgba(255,255,255,.15); font-size:10px; font-weight:600; letter-spacing:1px; color:#fff; }
+  #work { position:absolute; left:95px; top:534px; }
+  #work small { display:block; margin-top:6px; font-size:9.5px; letter-spacing:1px; color:rgba(255,255,255,.38); }
+  #gal { position:absolute; left:66px; top:574px; width:1265px; height:280px; border-radius:14px; background:rgba(0,0,0,.5); }
+  .th { position:absolute; top:26px; width:267px; }
+  .th .im { width:267px; height:213px; border-radius:4px; overflow:hidden; position:relative; background:#111; }
+  .th .im img { width:100%; height:100%; object-fit:cover; }
+  .th .hd { position:absolute; left:6px; top:6px; width:24px; height:24px; border-radius:5px; background:#3b3b3b; display:grid; grid-template-columns:repeat(2,3px); gap:3px 4px; place-content:center; }
+  .th .hd b { width:3px; height:3px; border-radius:50%; background:#ddd; }
+  .th .lb { margin-top:9px; font-size:11px; letter-spacing:1.3px; color:rgba(255,255,255,.7); }
+  .th.drag .im { box-shadow:0 20px 40px rgba(0,0,0,.6); }
+  /* colour picker dialog */
+  #pick { left:499px; top:330px; width:691px; height:395px; background:#2b2525; border-radius:26px; padding:0; }
+  #pick .tt { position:absolute; left:23px; top:26px; font-size:23px; color:#fff; }
+  #sv { position:absolute; left:23px; top:70px; width:304px; height:303px; border-radius:3px;
+        background:linear-gradient(0deg,#000,transparent),linear-gradient(90deg,#fff,#f00); }
+  #svh { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.4); }
+  #prev { position:absolute; left:345px; top:157px; width:48px; height:48px; border-radius:50%; border:2px solid rgba(255,255,255,.4); }
+  .sl { position:absolute; left:411px; width:231px; height:9px; border-radius:5px; }
+  .sl i { position:absolute; top:-6px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.5); }
+  #hue { top:157px; background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
+  #alp { top:198px; background:linear-gradient(90deg,rgba(255,255,255,.1),#ccc); }
+  #rgb { position:absolute; left:384px; top:254px; display:flex; gap:22px; align-items:flex-end; font-size:14px; color:#fff; }
+  #rgb .md { border-bottom:1px solid #999; padding:0 6px 5px 0; margin-right:12px; }
+  #rgb div:not(.md) { text-align:center; width:30px; } #rgb div span { display:block; margin-bottom:12px; }
+
+  /* generated templates */
+  #empty .t1 { top:96px !important; } #empty .t2 { top:126px !important; color:rgba(255,255,255,.35) !important; }
+  #empty .ic { top:46px !important; }
+  #gen { left:564px !important; top:176px !important; }
+  #taste { position:absolute; left:0; right:0; top:178px; display:flex; justify-content:center; gap:10px; }
+  #taste .chip { padding:8px 14px; border-radius:20px; background:#151515; border:1px solid rgba(154,154,154,.25); font-size:11px; color:#e3e3e3; font-weight:300; display:flex; gap:8px; }
+  #taste .chip b { color:#e57373; font-weight:600; font-size:10px; }
+  #reading { position:absolute; left:0; right:0; top:234px; font-size:10px; letter-spacing:2px; color:rgba(255,255,255,.45); }
+  .gt { position:absolute; width:360px; height:236px; border-radius:14px; overflow:hidden; border:2px solid rgba(255,255,255,.12); background:#111; text-align:left; }
+  .gt.sel { border-color:#B71C1C; box-shadow:0 0 0 4px rgba(183,28,28,.25); }
+  .gt .pv { position:absolute; left:0; top:0; right:0; height:196px; overflow:hidden; }
+  .gt .lbl { position:absolute; left:0; right:0; bottom:0; height:40px; background:#0b0b0b; display:flex; align-items:center; padding:0 14px; font-size:10px; letter-spacing:1.6px; color:rgba(255,255,255,.75); font-weight:600; }
+  .gt .lbl em { margin-left:auto; font-style:normal; font-weight:500; color:#e57373; letter-spacing:1px; }
+  .gt img { position:absolute; object-fit:cover; }
+  .gt .tx { position:absolute; font-weight:600; letter-spacing:.5px; }
+  .gt .ln { position:absolute; height:4px; border-radius:2px; }
+  #use { position:absolute; left:564px; top:806px; width:268px; height:43px; border-radius:22px; background:#B71C1C; color:#fff; font-size:11px; font-weight:600; letter-spacing:1.6px; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(183,28,28,.3); }
+  #more { position:absolute; left:0; right:0; top:772px; font-size:10px; letter-spacing:1.8px; color:rgba(255,255,255,.35); }
+
+  @font-face { font-family:Didone; src:url(Didone.ttf); }
+  @font-face { font-family:Grace; src:url(Grace.ttf); }
+  .pvw { position:absolute; inset:0; overflow:hidden; border-radius:25px; text-align:left; }
+  .pbar { position:absolute; left:16px; top:16px; right:16px; height:44px; display:flex; align-items:center; gap:12px; z-index:20; }
+  .pbar .bk { padding:11px 16px; border-radius:22px; background:rgba(12,12,12,.82); border:1px solid rgba(255,255,255,.14); font-size:10px; letter-spacing:1.5px; color:#fff; font-weight:600; backdrop-filter:blur(8px); }
+  .pbar .nm { padding:11px 16px; border-radius:22px; background:rgba(12,12,12,.82); border:1px solid rgba(255,255,255,.14); font-size:10px; letter-spacing:1.5px; color:rgba(255,255,255,.8); }
+  .pbar .nm em { font-style:normal; color:#e57373; margin-left:8px; }
+  /* collage */
+  .pgC { background:#121212; }
+  .pgC::before { content:''; position:absolute; inset:0; background:radial-gradient(900px 600px at 50% 40%, rgba(255,255,255,.05), transparent 70%); }
+  .pgC .ttl { position:absolute; left:0; right:0; top:62px; text-align:center; font-family:Didone; font-size:104px; line-height:104px; color:#ece8e2; letter-spacing:-1px; }
+  .pgC .ttl i { font-style:italic; font-size:92px; }
+  .pgC .side { position:absolute; top:96px; font-size:10px; letter-spacing:1.3px; line-height:16px; color:#8a8a8a; }
+  .pgC .yr { position:absolute; left:0; right:0; top:178px; display:flex; justify-content:center; align-items:center; gap:22px; font-family:Didone; font-size:14px; color:#9a9a9a; }
+  .pgC .yr span.l { width:44px; height:1px; background:#555; }
+  .tiles2 { position:absolute; left:398px; top:210px; width:600px; height:500px; }
+  .ctile { position:absolute; width:120px; height:125px; background-image:url(img/brut/c0.jpg); background-size:600px 503px; box-shadow:0 2px 5px rgba(0,0,0,.25); outline:3px solid #262626; }
+  .nt { position:absolute; width:132px; padding:16px 14px; font-family:Grace; font-size:19px; line-height:24px; color:#ddd6cb; box-shadow:0 8px 18px rgba(0,0,0,.55); }
+  .nt.y { background:#2a2724; } .nt.w { background:#1e1e1e; border:1px solid rgba(255,255,255,.06); }
+  .tape { position:absolute; width:58px; height:18px; background:rgba(255,255,255,.12); box-shadow:0 1px 2px rgba(0,0,0,.3); }
+  .pola { position:absolute; left:1048px; top:470px; width:190px; padding:10px 10px 34px; background:#1c1c1c; box-shadow:0 12px 26px rgba(0,0,0,.6); }
+  .pola img { width:170px; height:150px; object-fit:cover; }
+  .pola span { position:absolute; left:14px; bottom:9px; font-family:Grace; font-size:16px; color:#cfc8bd; }
+  .vel { position:absolute; left:150px; top:470px; width:210px; height:300px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); box-shadow:0 8px 20px rgba(0,0,0,.4); backdrop-filter:blur(2px); }
+  .vel b { position:absolute; left:16px; top:20px; font-family:Didone; font-size:30px; line-height:30px; color:rgba(236,232,226,.85); font-weight:400; }
+  .vel small { position:absolute; left:16px; top:90px; font-size:9px; letter-spacing:1.5px; color:#8a8a8a; line-height:15px; }
+  .vel img { position:absolute; left:16px; bottom:16px; width:178px; height:110px; object-fit:cover; filter:grayscale(1) contrast(1.1); }
+  .pgC .col { position:absolute; left:0; right:0; bottom:44px; text-align:center; font-family:Didone; font-size:30px; color:#ece8e2; }
+  .pgC .col small { display:block; font-family:Inter; font-size:10px; letter-spacing:1.4px; color:#7a7a7a; margin-top:6px; }
+  .pgC .cn { position:absolute; bottom:50px; font-size:10px; letter-spacing:1.3px; line-height:16px; color:#8a8a8a; }
+  /* nocturne */
+  .pgN { background:#050505; }
+  .pgN .hero { position:absolute; inset:0; background:url(img/brut/b0.png) center 60%/cover; }
+  .pgN .shade { position:absolute; inset:0; background:linear-gradient(0deg, rgba(0,0,0,.95) 8%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.55) 100%); }
+  .pgN .nav { position:absolute; right:40px; top:30px; display:flex; gap:28px; font-size:10px; letter-spacing:2px; color:rgba(255,255,255,.75); z-index:21; }
+  #pvN h1 { position:absolute; left:56px; top:430px; font-size:96px; font-weight:600; letter-spacing:14px; color:#fff; }
+  .pgN .tag { position:absolute; left:60px; top:546px; font-size:12px; letter-spacing:4px; color:#bdb6ab; }
+  .pgN .ab { position:absolute; left:60px; top:582px; width:520px; font-size:13px; line-height:21px; color:rgba(255,255,255,.65); font-weight:300; }
+  .pgN .strip { position:absolute; left:640px; right:40px; top:560px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .pgN .strip div { height:190px; border-radius:8px; overflow:hidden; position:relative; }
+  .pgN .strip img { width:100%; height:100%; object-fit:cover; }
+  .pgN .strip span { position:absolute; left:12px; bottom:10px; font-size:9.5px; letter-spacing:1.6px; color:#fff; text-shadow:0 1px 6px #000; }
+
+  /* real template pages, drawn full size then scaled into the cards */
+  .page { position:absolute; left:0; top:0; width:1396px; height:857px; overflow:hidden; text-align:left; background:#0c0c0c; color:#e8e8e8; font-family:Inter; }
+  .gt .pv .page { transform:scale(.2550); transform-origin:0 0; }
+  .page img, .pvw img, .pvw .hero, .page .hero, .ctile { filter:grayscale(1) contrast(.9) brightness(1.08); }
+  .page::after, .pvw::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.07; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .page img { object-fit:cover; }
+  .pgS { background:#0e0e0e; }
+  .pgS .nav { position:absolute; left:56px; right:56px; top:30px; display:flex; gap:44px; font-size:17px; letter-spacing:3px; color:#8a8a8a; }
+  .pgS .nav b { margin-right:auto; color:#fff; font-weight:600; letter-spacing:5px; }
+  .pgS .h { position:absolute; left:56px; top:378px; font-size:52px; font-weight:500; letter-spacing:-.5px; color:#fff; }
+  .pgS .ab { position:absolute; left:58px; top:452px; width:820px; font-size:22px; line-height:34px; color:#8d8d8d; font-weight:300; }
+  .pgS .row { position:absolute; left:56px; right:56px; top:560px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .pgS .row div { height:180px; position:relative; } .pgS .row img { width:100%; height:100%; }
+  .pgS .row span { position:absolute; left:0; top:192px; font-size:15px; letter-spacing:3px; color:#9a9a9a; }
+  .pgM { background:#111; }
+  .pgM .nm { position:absolute; left:640px; top:70px; font-size:92px; font-weight:600; letter-spacing:10px; color:#ececec; }
+  .pgM .sb { position:absolute; left:646px; top:184px; font-size:18px; letter-spacing:6px; color:#777; }
+  .pgM .ix { position:absolute; left:646px; right:70px; top:280px; }
+  .pgM .ix div { display:flex; align-items:baseline; gap:28px; padding:22px 0; border-top:1px solid #2a2a2a; }
+  .pgM .ix i { font-style:normal; font-size:16px; color:#666; letter-spacing:2px; } .pgM .ix b { font-size:30px; font-weight:400; color:#e4e4e4; } .pgM .ix em { margin-left:auto; font-style:normal; font-size:16px; color:#777; }
+  .pgM .ft { position:absolute; left:646px; bottom:46px; font-size:15px; letter-spacing:5px; color:#555; }
+  .pgG { background:#0a0a0a; }
+  .pgG .hd { position:absolute; left:56px; right:56px; top:32px; display:flex; gap:44px; font-size:17px; letter-spacing:3px; color:#7a7a7a; }
+  .pgG .hd b { margin-right:auto; color:#eee; font-weight:600; letter-spacing:6px; }
+  .pgG .gr { position:absolute; left:56px; right:56px; top:100px; display:grid; grid-template-columns:repeat(3,1fr); gap:22px 22px; }
+  .pgG .gr div { height:300px; position:relative; margin-bottom:28px; } .pgG .gr img { width:100%; height:100%; }
+  .pgG .gr span { position:absolute; left:0; top:310px; font-size:15px; color:#8a8a8a; letter-spacing:.5px; }
+  .pgE { background:#080808; }
+  .pgE .tp { position:absolute; left:56px; right:56px; top:32px; display:flex; justify-content:space-between; font-size:15px; letter-spacing:4px; color:#6f6a63; }
+  .pgE .big { position:absolute; left:52px; top:110px; font-family:Didone; font-size:168px; line-height:160px; color:#e6d8c6; letter-spacing:-3px; }
+  .pgE .dk { position:absolute; left:58px; top:470px; width:560px; font-size:24px; line-height:36px; color:#9a948c; font-weight:300; }
+  .pgE .lns { position:absolute; left:58px; top:600px; width:560px; } .pgE .lns div { display:flex; padding:12px 0; border-top:1px solid #2a2724; font-size:20px; color:#cfc6ba; } .pgE .lns em { margin-left:auto; font-style:normal; color:#6f6a63; }
+  .gt .lbl em { color:rgba(255,255,255,.45) !important; }
+  /* taste: plain monochrome line */
+  #taste { gap:0 !important; top:150px !important; }
+  #taste .chip { background:none !important; border:0 !important; padding:0 18px !important; font-size:12px !important; color:rgba(255,255,255,.75) !important; letter-spacing:.3px; border-left:1px solid rgba(255,255,255,.14) !important; border-radius:0 !important; }
+  #taste .chip:first-child { border-left:0 !important; }
+  #taste .chip b { color:rgba(255,255,255,.4) !important; font-weight:400 !important; font-size:11px !important; }
+  #reading { top:196px !important; }
+
+  /* edit controls, as in portfolio_hero_banner / portfolio_project_grid / home_portfolio */
+  #banner .pen { display:grid; place-items:center; transition:none; }
+  #banner .pen svg { width:16px; height:16px; }
+  #banner img.b2 { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; }
+  .pmenu { position:absolute; background:#1A1A1A; border-radius:15px; padding:8px 0; box-shadow:0 10px 30px rgba(0,0,0,.5); opacity:0; z-index:30; transform-origin:top right; }
+  .pmenu .it { height:40px; padding:0 18px; display:flex; align-items:center; gap:12px; font-size:11px; color:rgba(255,255,255,.7); white-space:nowrap; }
+  .pmenu .it.del { color:#ff5252; }
+  .pmenu .it.hl { background:rgba(255,255,255,.06); }
+  .pmenu .hdr { height:34px; padding:0 18px; display:flex; align-items:center; font-size:9px; letter-spacing:1.2px; color:rgba(255,255,255,.38); }
+  .pmenu .it img { width:36px; height:28px; border-radius:4px; object-fit:cover; }
+  .pmenu .it span { flex:1; }
+  .pmenu .it.on span { color:#fff; }
+  .pmenu .ck { width:14px; height:14px; }
+  .pmenu .dv { height:1px; background:rgba(255,255,255,.12); margin:4px 0; }
+  #tmenu { border-radius:12px; transform-origin:top left; width:250px; }
+  .th .im img.n2 { position:absolute; inset:0; opacity:0; }
+  #sheet { position:absolute; left:545px; width:600px; bottom:20px; background:#000; border-radius:20px; padding:8px 0; z-index:31; opacity:0; }
+  #sheet .lt { height:56px; padding:0 24px; display:flex; align-items:center; gap:30px; font-size:13px; color:#fff; }
+  #sheet .lt.hl { background:rgba(255,255,255,.05); }
+  #sheet svg { width:18px; height:18px; }
+  #sheetScrim { position:absolute; inset:0; background:rgba(0,0,0,.54); opacity:0; z-index:29; }
+  #bgimg { position:absolute; inset:0; opacity:0; border-radius:25px; overflow:hidden; }
+  #bgimg img { width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(.9) brightness(1.08); }
+  #bgimg i { position:absolute; inset:0; background:rgba(23,23,23,.38); }
+
+  /* KAEL template 2 */
+  .pgT { background:#121212; font-family:Inter; color:#fff; }
+  .pgT .pill { position:absolute; left:50%; top:22px; transform:translateX(-50%); padding:6px 18px; border-radius:20px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); font-size:9px; letter-spacing:2.5px; font-weight:700; color:rgba(255,255,255,.55); }
+  .pgT .ban { position:absolute; left:32px; right:32px; top:62px; width:1332px; height:330px; object-fit:cover; }
+  .pgT .tag { position:absolute; left:32px; top:414px; font-size:28px; letter-spacing:1.5px; }
+  .pgT .hello { position:absolute; left:32px; top:500px; padding:8px 14px; background:rgba(255,255,255,.05); font-size:13px; font-weight:700; }
+  .pgT .bio { position:absolute; left:32px; top:548px; width:760px; font-size:13px; line-height:22px; font-weight:300; color:rgba(255,255,255,.85); }
+  .pgT .col { position:absolute; right:32px; top:486px; width:440px; height:343px; }
+  .pgT .col .star { position:absolute; left:40px; top:48px; width:387px; height:387px; object-fit:contain; opacity:.9; }
+  .pgT .col .ab { position:absolute; right:0; top:0; width:255px; height:335px; object-fit:cover; }
+  .pgT .col .scr { position:absolute; left:20px; top:34px; font-family:Grace; font-size:104px; line-height:109px; letter-spacing:4px; color:#fff; transform:rotate(-4deg); text-shadow:0 2px 14px rgba(0,0,0,.5); }
+  .pgT .cs { position:absolute; left:32px; top:690px; font-size:22px; }
+  .pgT .cs small { display:block; margin-top:6px; font-size:9px; letter-spacing:1.3px; color:rgba(255,255,255,.4); }
+  .pgT .csr { position:absolute; left:32px; top:760px; width:900px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .pgT .csr div { height:200px; position:relative; background:rgba(255,255,255,.04); } .pgT .csr img { width:100%; height:150px; object-fit:cover; }
+  .pgT .csr span { position:absolute; left:10px; bottom:14px; font-size:12px; }
+  /* the app backdrop follows the new background image */
+  #ws img.ws2 { opacity:0; filter:blur(3px) grayscale(1); }
+</style></head>
+<body>
+<div id="app">
+  <div id="ws"><img src="img/arch/portrait.jpg"><img class="ws2" src="img/arch/bgimg.jpg"></div>
+  <div id="tint"></div>
+  <div class="hside">
+    <div class="who"><div class="av"><img src="img/arch/avatar.jpg"></div><div><b>ELIAS HART</b><small>Architect</small></div></div>
+    <div class="nav">
+      <div class="hitem">CANVAS</div>
+      <div class="hitem">CATALOG <i class="chev"></i></div>
+      <div class="hsub plain">Casa Oliva</div><div class="hsub plain">Atrium Library</div><div class="hsub plain">Concrete Nocturne</div><div class="hsub plain">Harbour Lofts</div>
+      <div class="hitem sel" style="margin-top:12px">PORTFOLIO</div>
+    </div>
+    <div class="mode"></div>
+  </div>
+  <div class="tabs"><span class="tl">Portfolio View</span></div>
+  <div class="hcanvas" id="canvas">
+    <div id="bgimg"><img src="img/arch/bgimg.jpg"><i></i></div>
+    <div id="empty">
+      <svg class="ic" width="34" height="24" viewBox="0 0 34 24"><rect x="0" y="3" width="15" height="16" rx="2" fill="rgba(255,255,255,.14)"/><path d="M2 17l4-5 3 3 2-2 3 4z" fill="rgba(0,0,0,.5)"/><rect x="18" y="4" width="16" height="3" rx="1" fill="rgba(255,255,255,.14)"/><rect x="18" y="10" width="16" height="3" rx="1" fill="rgba(255,255,255,.14)"/><rect x="18" y="16" width="16" height="3" rx="1" fill="rgba(255,255,255,.14)"/></svg>
+      <div class="t1">NO PORTFOLIO ACTIVATED</div>
+      <div class="t2">Kael designs portfolios from your work, your niche and your taste</div>
+      <div id="gen">GENERATE PORTFOLIOS</div>
+      <div id="taste"><div class="chip">Brutalist civic architecture <b>96%</b></div><div class="chip">Raw concrete <b>91%</b></div><div class="chip">Night &amp; light <b>88%</b></div><div class="chip">Warm minimal <b>82%</b></div></div>
+      <div id="reading">READING YOUR WORK · 4 PROJECTS · 31 IMAGES</div>
+      <div class="gt" id="g0" style="left:130px;top:268px"><div class="pv"><div class="page pgS">
+  <div class="nav"><b>ELIAS HART</b><span>WORK</span><span>STUDIO</span><span>ABOUT</span><span>CONTACT</span></div>
+  <img src="img/brut/c0.jpg" style="position:absolute;left:56px;top:92px;width:1284px;height:250px;object-position:center 45%">
+  <div class="h">Architect &amp; Spatial Designer</div>
+  <div class="ab">I design calm, heavy, light-cut buildings where structure, material and landscape work as one. M.Arch, The Bartlett. Currently at Foster &amp; Lowe Studio, London.</div>
+  <img src="img/arch/portrait.jpg" style="position:absolute;left:1010px;top:372px;width:330px;height:150px">
+  <div class="row"><div><img src="img/brut/c0.jpg"><span>CONCRETE NOCTURNE</span></div><div><img src="img/arch/w1.jpg"><span>ATRIUM LIBRARY</span></div><div><img src="img/arch/w0.jpg"><span>CASA OLIVA</span></div><div><img src="img/arch/w3.jpg"><span>HARBOUR LOFTS</span></div></div>
+</div></div><div class="lbl">STUDIO<em>97% MATCH</em></div></div>
+      <div class="gt" id="g1" style="left:548px;top:268px"><div class="pv"><div class="page pgN">
+        <div class="hero"></div><div class="shade"></div>
+        
+        <div class="nav"><span>WORK</span><span>STUDIO</span><span>CONTACT</span></div>
+        <h1>ELIAS HART</h1>
+        <div class="tag">BRUTALIST · CIVIC · NIGHT</div>
+        <div class="ab">Architectural designer shaping heavy, light-cut public buildings. Concrete Nocturne, a 4,200 m² cultural centre, won 1st place in an international open competition.</div>
+        <div class="strip"><div><img src="img/brut/c1.jpg"><span>THE HALL</span></div><div><img src="img/brut/c3.jpg"><span>FACADE FINS</span></div><div><img src="img/brut/c4.jpg"><span>SUNKEN COURT</span></div></div>
+      </div></div><div class="lbl">NOCTURNE<em>95% MATCH</em></div></div>
+      <div class="gt" id="g2" style="left:966px;top:268px"><div class="pv"><div class="page pgM">
+  <img src="img/brut/c2.jpg" style="position:absolute;left:0;top:0;width:560px;height:768px">
+  <div class="nm">ELIAS HART</div><div class="sb">ARCHITECT — LONDON</div>
+  <div class="ix"><div><i>01</i><b>Concrete Nocturne</b><em>Cultural centre · 2025</em></div><div><i>02</i><b>Atrium Library</b><em>Civic · 2024</em></div><div><i>03</i><b>Harbour Lofts</b><em>Adaptive reuse · 2024</em></div><div><i>04</i><b>Casa Oliva</b><em>Residential · 2023</em></div><div><i>05</i><b>Stair Studies</b><em>Research · 2022</em></div></div>
+  <div class="ft">SELECTED WORK 2021 — 2025</div>
+</div></div><div class="lbl">MONOLITH<em>93% MATCH</em></div></div>
+      <div class="gt" id="g3" style="left:130px;top:530px"><div class="pv"><div class="page pgG">
+  <div class="hd"><b>E. HART</b><span>SELECTED WORK</span><span>INDEX</span><span>INFO</span></div>
+  <div class="gr"><div><img src="img/brut/c1.jpg"><span>The hall, Concrete Nocturne</span></div><div><img src="img/arch/w0.jpg"><span>Casa Oliva</span></div><div><img src="img/brut/c4.jpg"><span>Sunken court</span></div><div><img src="img/arch/w3.jpg"><span>Harbour Lofts</span></div><div><img src="img/brut/c3.jpg"><span>Facade fins</span></div><div><img src="img/arch/w1.jpg"><span>Atrium Library</span></div></div>
+</div></div><div class="lbl">GALLERY<em>91% MATCH</em></div></div>
+      <div class="gt" id="g4" style="left:548px;top:530px"><div class="pv"><div class="page pgE">
+  <div class="tp"><span>VOL. 04</span><span>BRUTALISM &amp; LIGHT</span><span>LONDON</span></div>
+  <div class="big">Elias<br>Hart</div>
+  <div class="dk">Architect shaping heavy, quiet public buildings — concrete, timber and a single shaft of light.</div>
+  <div class="lns"><div>Concrete Nocturne <em>2025</em></div><div>Atrium Library <em>2024</em></div><div>Harbour Lofts <em>2024</em></div></div>
+  <img src="img/brut/c5.jpg" style="position:absolute;left:700px;top:84px;width:640px;height:620px">
+</div></div><div class="lbl">EDITORIAL<em>90% MATCH</em></div></div>
+      <div class="gt" id="g5" style="left:966px;top:530px"><div class="pv"><div class="page pgT">
+        <div class="pill t2r">PORTFOLIO</div>
+        <img class="ban t2r" src="img/arch/banner.jpg">
+        <div class="tag t2r">ARCHITECT | SPATIAL DESIGNER</div>
+        <div class="hello t2r">Hello!</div>
+        <div class="bio t2r">I design calm, heavy, light-cut buildings where structure, material and landscape work as one. Since my M.Arch at the Bartlett I have worked on residential, cultural and adaptive-reuse projects, with a focus on raw concrete, timber and natural light.</div>
+        <div class="col t2r"><img class="star" src="img/star.png"><img class="ab" src="img/arch/portrait.jpg"><div class="scr"><div>about</div><div style="letter-spacing:7px">myself</div></div></div>
+        <div class="cs t2r">Case Studies<small>DRAG HANDLE TO REORDER · RIGHT-CLICK THUMBNAIL TO CHANGE</small></div>
+        <div class="csr t2r"><div><img src="img/brut/c0.jpg"><span>Concrete Nocturne</span></div><div><img src="img/arch/w1.jpg"><span>Atrium Library</span></div><div><img src="img/arch/w3.jpg"><span>Harbour Lofts</span></div></div>
+      </div></div><div class="lbl">SCRIPT<em>90% MATCH</em></div></div>
+      <div id="more">24 TEMPLATES GENERATED · TUNED TO YOUR NICHE · + GENERATE MORE</div>
+      <div id="use">USE &amp; EDIT</div>
+      <div class="pvw" id="pvC">
+        <div class="pbar"><div class="bk" id="bk1">← ALL TEMPLATES</div><div class="nm">SCRIPT<em>90% MATCH</em></div></div>
+        <div class="page pgT" style="transform:none">
+        <div class="pill t2r" id="t2a">PORTFOLIO</div>
+        <img class="ban t2r" id="t2b" src="img/arch/banner.jpg">
+        <div class="tag t2r" id="t2c">ARCHITECT | SPATIAL DESIGNER</div>
+        <div class="hello t2r" id="t2d">Hello!</div>
+        <div class="bio t2r" id="t2e">I design calm, heavy, light-cut buildings where structure, material and landscape work as one. Since my M.Arch at the Bartlett I have worked on residential, cultural and adaptive-reuse projects, with a focus on raw concrete, timber and natural light.</div>
+        <div class="col t2r" id="t2f"><img class="star" src="img/star.png"><img class="ab" src="img/arch/portrait.jpg"><div class="scr"><div>about</div><div style="letter-spacing:7px">myself</div></div></div>
+        <div class="cs t2r" id="t2g">Case Studies<small>DRAG HANDLE TO REORDER · RIGHT-CLICK THUMBNAIL TO CHANGE</small></div>
+        <div class="csr t2r" id="t2h"><div><img src="img/brut/c0.jpg"><span>Concrete Nocturne</span></div><div><img src="img/arch/w1.jpg"><span>Atrium Library</span></div><div><img src="img/arch/w3.jpg"><span>Harbour Lofts</span></div></div>
+      </div>
+      </div>
+      <div class="pvw pgN" id="pvN">
+        <div class="hero" id="nhero"></div><div class="shade"></div>
+        <div class="pbar"><div class="bk" id="bk2">← ALL TEMPLATES</div><div class="nm">NOCTURNE<em>95% MATCH</em></div></div>
+        <div class="nav"><span>WORK</span><span>STUDIO</span><span>CONTACT</span></div>
+        <h1 id="nh1">ELIAS HART</h1>
+        <div class="tag" id="ntag">BRUTALIST · CIVIC · NIGHT</div>
+        <div class="ab" id="nab">Architectural designer shaping heavy, light-cut public buildings. Concrete Nocturne, a 4,200 m² cultural centre, won 1st place in an international open competition.</div>
+        <div class="strip" id="nstrip"><div><img src="img/brut/c1.jpg"><span>THE HALL</span></div><div><img src="img/brut/c3.jpg"><span>FACADE FINS</span></div><div><img src="img/brut/c4.jpg"><span>SUNKEN COURT</span></div></div>
+      </div>
+    </div>
+    <div id="pf">
+      <div id="banner" class="rv"><img src="img/arch/banner.jpg"><img class="b2" src="img/arch/banner2.jpg"><div class="pen" style="color:#fff"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg></div></div>
+      <div class="pmenu" id="bmenu" style="left:1171px;top:150px;width:120px"><div class="it" id="bmRep">Replace</div><div class="it del">Delete</div></div>
+      <div id="pfav" class="rv"><img src="img/arch/avatar.jpg"></div>
+      <div id="pfname" class="rv">Elias Hart</div>
+      <div id="pfrole" class="rv">Architect &amp; Spatial Designer</div>
+      <div id="about" class="rv"><div class="ph">ABOUT ME</div><p>I design calm, heavy, light-cut buildings where structure, material and landscape work as one. Since my M.Arch at the Bartlett I have worked on residential, cultural and adaptive-reuse projects from first sketch to site, with a focus on raw concrete, timber and natural light. Good architecture should feel quiet, honest and built to last.</p></div>
+      <div id="photo" class="rv"><img id="photoimg" src="img/arch/portrait.jpg"><div id="addimg">ADD AN IMAGE</div></div>
+      <div id="work" class="rv"><div class="ph">MY WORK</div><small>DRAG HANDLE TO REORDER · RIGHT-CLICK THUMBNAIL TO CHANGE</small></div>
+      <div class="pmenu" id="tmenu" style="left:811px;top:590px"><div class="hdr">SELECT FROM PROJECT</div><div class="it on" id="tr0"><img src="img/brut/c0.jpg"><span>nocturne_exterior.jpg</span><svg class="ck" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="#ff5252"/></svg></div><div class="it" id="tr1"><img src="img/brut/c1.jpg"><span>nocturne_hall.jpg</span></div><div class="it" id="tr2"><img src="img/brut/c2.jpg"><span>nocturne_stair.jpg</span></div><div class="it" id="tr3"><img src="img/brut/c3.jpg"><span>nocturne_fins.jpg</span></div><div class="dv"></div><div class="it">Choose from device…</div></div>
+      <div id="gal" class="rv">
+        <div class="th" id="th0"><div class="im"><img src="img/arch/w0.jpg"><div class="hd"><b></b><b></b><b></b><b></b><b></b><b></b></div></div><div class="lb">CASA OLIVA</div></div>
+        <div class="th" id="th1"><div class="im"><img src="img/arch/w1.jpg"><div class="hd"><b></b><b></b><b></b><b></b><b></b><b></b></div></div><div class="lb">ATRIUM LIBRARY</div></div>
+        <div class="th" id="th2"><div class="im"><img src="img/brut/c0.jpg"><img class="n2" src="img/brut/c1.jpg"><div class="hd"><b></b><b></b><b></b><b></b><b></b><b></b></div></div><div class="lb">CONCRETE NOCTURNE</div></div>
+        <div class="th" id="th3"><div class="im"><img src="img/arch/w3.jpg"><div class="hd"><b></b><b></b><b></b><b></b><b></b><b></b></div></div><div class="lb">HARBOUR LOFTS</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="style"><span class="lb">STYLE</span><span class="pill">FONT</span><span class="pill">TEXT COLOUR</span><span class="pill" id="bgc">BG COLOUR</span><span class="pill" id="bgi">BG IMAGE</span></div>
+  <div id="sheetScrim"></div>
+  <div id="sheet"><div class="lt" id="shAdd"><svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-4.86 8.86-3 3.87L9 13.14 6 17h12l-3.86-5.14z" fill="rgba(255,255,255,.7)"/></svg>Add / Replace background image</div></div>
+  <div class="scrim" id="scrim"></div>
+  <div class="alert" id="pick">
+    <div class="tt">Background Color</div>
+    <div id="sv"><div id="svh"></div></div>
+    <div id="prev"></div>
+    <div class="sl" id="hue"><i style="left:-4px"></i></div>
+    <div class="sl" id="alp"><i style="right:-4px"></i></div>
+    <div id="rgb"><div class="md">RGB ▾</div><div><span>R</span><b id="vr">64</b></div><div><span>G</span><b id="vg">53</b></div><div><span>B</span><b id="vb">53</b></div><div><span>A</span>100%</div></div>
+  </div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, back, lerp, clamp, $, $$, box, shift, union, fit, WIDE, press, cursorAt } = KAEL;
+const T = { gen: 1.8 };
+T.cards = T.gen + 1.5;           // templates stream in
+T.c1 = T.cards + 2.1;            // open the collage template
+T.b1 = T.c1 + 3.4;
+T.c2 = T.b1 + .9;                // open nocturne
+T.b2 = T.c2 + 2.9;
+T.tpl = T.b2 + .9;               // pick the best match
+T.use = T.tpl + 1.1;             // USE & EDIT
+T.built = T.use + .25;            // the portfolio assembles, section by section
+T.read = T.built + 1.6;
+T.bg = T.read + 1.6;              // BG COLOUR: drag the colour to red, the page follows
+T.svDown = T.bg + 1.3;
+T.svUp = T.svDown + 1.5;
+T.close = T.svUp + .9;
+T.end = T.close + 2.2;
+T.pen = T.rep = T.rc = T.sel = T.bgi = T.bgAdd = 999;   // no other edits in this film
+const SLOT = [26, 324, 621, 921];  // thumbnail x inside the gallery
+const ORDER0 = [0, 1, 2, 3], ORDER1 = [0, 3, 1, 2];
+const SV0 = { s: .17, v: .25 }, SV1 = { s: .85, v: .72 };
+
+function hsv(s, v) { const r = v, gb = v * (1 - s); return [r, gb, gb].map((c) => Math.round(c * 255)); }
+
+window.FILM = {
+  duration: T.end,
+  cursorStart: { x: 1250, y: 860 },
+  measure() { ['#pf'].forEach((q) => { $(q).style.display = 'block'; }); $$('.pmenu, #sheet').forEach((el) => { el.style.opacity = 1; }); ['#scrim', '#pick'].forEach((q) => { $(q).style.display = 'block'; }); },
+  beats() {
+    const t1 = box('#g0'), gen = box('#gen'), use = box('#use'), cv = box('#canvas');
+    const ban = box('#banner'), role = box('#pfrole'), about = box('#about'), ph = box('#photo'), add = box('#addimg');
+    const gal = box('#gal'), g = gal, hd = (k) => ({ x: g.x + SLOT[k] + 18, y: g.y + 26 + 18 });
+    const bg = box('#bgc'), pk = box('#pick'), sv = box('#sv');
+    const svPt = (o) => ({ x: sv.x + o.s * sv.w, y: sv.y + (1 - o.v) * sv.h });
+    const PK = fit(pk, { zoom: 1.3 });
+    const g5 = box('#g5'), g1 = box('#g1'), bk = box('#bk1');
+    const pen = box('#banner .pen'), bmr = box('#bmRep'), th2 = box('#th2'), tr1 = box('#tr1'), bgi = box('#bgi'), sha = box('#shAdd'), bgc = box('#bgc');
+    return [
+      { t: 0, shot: WIDE },
+      // choose template 1, then generate: frame the choice and the button together
+      { t: T.gen, act: 'click', shot: WIDE, cursor: { x: gen.cx + 6, y: gen.cy + 4 } },
+      { t: T.c1, act: 'click', shot: WIDE, cursor: { x: g5.cx + 20, y: g5.cy + 10 } },
+      { t: T.b1, act: 'click', shot: WIDE, cursor: { x: bk.cx + 4, y: bk.cy + 3 } },
+      { t: T.c2, act: 'click', shot: WIDE, cursor: { x: g1.cx + 20, y: g1.cy + 10 } },
+      { t: T.b2, act: 'click', shot: WIDE, cursor: { x: bk.cx + 4, y: bk.cy + 3 } },
+      { t: T.tpl, act: 'click', shot: WIDE, cursor: { x: t1.cx + 30, y: t1.cy + 10 } },
+      { t: T.use, act: 'click', shot: WIDE, cursor: { x: use.cx + 6, y: use.cy + 4 } },
+      // the portfolio builds: pull back to see it all, then in on the header
+      { t: T.built + .3, shot: WIDE, lead: .1 },
+      { t: T.read, shot: WIDE },
+      { t: T.bg, act: 'click', shot: WIDE, cursor: { x: bgc.cx + 4, y: bgc.cy + 3 } },
+      { t: T.svDown, act: 'click', shot: PK, cursor: svPt(SV0) },
+      { t: T.svUp, shot: PK, cursor: svPt(SV1), travel: 1.2 },
+      { t: T.close, act: 'click', shot: WIDE, lead: -.6, cursor: { x: 1460, y: 900 } },
+    ];
+  },
+  cursorOpacity: (t) => (t > T.close + .6 ? 1 - p(t, T.close + .6, T.close + 1) : 1),
+  scene(t) {
+    // empty state
+    $('#gen').style.transform = `scale(${1 - press(t, T.gen) * .06})`;
+    $('#gen').style.opacity = 1 - p(t, T.gen + .15, T.gen + .4);
+    ['#empty .ic', '#empty .t1', '#empty .t2'].forEach((q) => { $(q).style.opacity = 1 - p(t, T.gen + .2, T.gen + .5); });
+    $$('#taste .chip').forEach((c, i) => { const u = eo(p(t, T.gen + .4 + i * .18, T.gen + .7 + i * .18)); c.style.opacity = u; c.style.transform = `translateY(${(1 - u) * 8}px)`; });
+    $('#reading').style.opacity = p(t, T.gen + .3, T.gen + .6);
+    $('#reading').textContent = t < T.cards + 1.6 ? 'READING YOUR WORK · 4 PROJECTS · 31 IMAGES' : 'GENERATED FOR YOUR TASTE';
+    [0, 1, 2, 3, 4, 5].forEach((i) => { const u = eo(p(t, T.cards + i * .2, T.cards + i * .2 + .5)); const g = $('#g' + i);
+      g.style.opacity = u; g.style.transform = `translateY(${(1 - u) * 18}px) scale(${(i === 0 ? 1 - press(t, T.tpl) * .03 : 1) * lerp(.97, 1, u)})`;
+      g.classList.toggle('sel', i === 0 && t >= T.tpl); });
+    $('#more').style.opacity = p(t, T.cards + 1.4, T.cards + 1.8);
+
+    // template previews: open from the grid, reveal, close back to the grid
+    const pv = (id, a, b) => { const u = eo(p(t, a + .05, a + .45)) * (1 - eo(p(t, b + .05, b + .35)));
+      const el = $(id); el.style.opacity = u; el.style.transform = `scale(${lerp(.93, 1, u)})`; el.style.visibility = u > 0 ? 'visible' : 'hidden'; return u; };
+    pv('#pvC', T.c1, T.b1); pv('#pvN', T.c2, T.b2);
+    ['#t2a', '#t2b', '#t2c', '#t2d', '#t2e', '#t2f', '#t2g', '#t2h'].forEach((q, k) => { const u = eo(p(t, T.c1 + .25 + k * .14, T.c1 + .7 + k * .14));
+      $(q).style.opacity = u; if (q !== '#t2a') $(q).style.transform = `translateY(${(1 - u) * 16}px)`; });
+    $('#nhero').style.transform = `scale(${lerp(1.12, 1.02, eo(p(t, T.c2, T.b2)))})`;
+    ['#nh1', '#ntag', '#nab', '#nstrip'].forEach((q, i) => { const u = eo(p(t, T.c2 + .35 + i * .2, T.c2 + .8 + i * .2));
+      $(q).style.opacity = u; $(q).style.transform = `translateY(${(1 - u) * 18}px)`; });
+    [0, 1, 5].forEach((i) => { const c = i === 5 ? T.c1 : i === 1 ? T.c2 : -9; if (c > 0) $('#g' + i).style.transform += ` scale(${1 - press(t, c) * .03})`; });
+    $$('.bk').forEach((b) => { b.style.transform = `scale(${1 - Math.max(press(t, T.b1), press(t, T.b2)) * .06})`; });
+    const uu = p(t, T.tpl + .1, T.tpl + .35);
+    $('#use').style.opacity = uu; $('#use').style.transform = `scale(${(1 - press(t, T.use) * .06) * lerp(.94, 1, uu)})`;
+    const built = p(t, T.built - .1, T.built + .2);
+    $('#empty').style.display = built < 1 ? 'block' : 'none';
+    $('#empty').style.opacity = 1 - built;
+    $('#pf').style.display = built > 0 ? 'block' : 'none';
+    $$('#pf .rv').forEach((el, i) => {
+      const k = eo(p(t, T.built + i * .12, T.built + i * .12 + .45));
+      el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 22}px)`;
+    });
+    // the about photo is already set; thumbnails stay in order
+    $('#photoimg').style.opacity = 1; $('#addimg').style.display = 'none';
+    [0, 1, 2, 3].forEach((k) => { const el = $('#th' + k); el.style.left = SLOT[k] + 'px'; el.style.transform = ''; });
+
+    const menu = (el, a, b) => { const u = eo(p(t, a + .05, a + .22)) * (1 - p(t, b + .05, b + .2));
+      el.style.opacity = u; el.style.transform = `scale(${lerp(.9, 1, u)})`; el.style.display = u > 0 ? 'block' : 'none'; };
+    // banner
+    const hov = t > T.pen - .35 && t < T.rep + .1;
+    const pn = $('#banner .pen'); pn.style.background = hov ? '#fff' : 'rgba(0,0,0,.54)'; pn.style.color = hov ? '#000' : '#fff';
+    pn.style.transform = `scale(${1 - press(t, T.pen) * .1})`;
+    menu($('#bmenu'), T.pen, T.rep);
+    $('#bmRep').classList.toggle('hl', t > T.rep - .35 && t < T.rep + .05);
+    const b2 = eo(p(t, T.rep + .3, T.rep + .9));
+    $('#banner .b2').style.opacity = b2;
+    // thumbnail
+    menu($('#tmenu'), T.rc, T.sel);
+    $('#tr1').classList.toggle('hl', t > T.sel - .4 && t < T.sel + .05);
+    const n2 = eo(p(t, T.sel + .2, T.sel + .7));
+    $('#th2 .n2').style.opacity = n2; $('#th2 .n2').style.transform = `scale(${lerp(1.06, 1, n2)})`;
+    $('#th2').style.transform = `scale(${1 - press(t, T.rc) * .02})`;
+    // background image
+    $('#bgi').style.transform = `scale(${1 - press(t, T.bgi) * .08})`;
+    $('#bgi').style.color = t > T.bgi - .3 && t < T.bgAdd ? '#fff' : '';
+    const sh = eo(p(t, T.bgi + .05, T.bgi + .35)) * (1 - p(t, T.bgAdd + .05, T.bgAdd + .3));
+    $('#sheet').style.opacity = sh > 0 ? 1 : 0; $('#sheet').style.transform = `translateY(${(1 - sh) * 110}px)`;
+    $('#sheetScrim').style.opacity = sh;
+    $('#shAdd').classList.toggle('hl', t > T.bgAdd - .35 && t < T.bgAdd + .1);
+    const bgu = eo(p(t, T.bgAdd + .4, T.bgAdd + 1.1));
+    $('#bgimg').style.opacity = bgu; $('#ws .ws2').style.opacity = bgu;
+    // BG COLOUR picker: dragging the colour tints the overlay on the background image (alpha .38)
+    $('#bgc').style.transform = `scale(${1 - press(t, T.bg) * .08})`;
+    $('#bgc').style.color = t > T.bg - .3 && t < T.close + .3 ? '#fff' : '';
+    const op = p(t, T.bg + .05, T.bg + .35) * (1 - p(t, T.close + .05, T.close + .3));
+    $('#pick').style.display = $('#scrim').style.display = op > 0 ? 'block' : 'none';
+    $('#pick').style.opacity = op; $('#scrim').style.opacity = op * .6;
+    $('#pick').style.transform = `scale(${lerp(.94, 1, op)})`;
+    let o = SV0;
+    if (t >= T.svUp - .02) o = SV1;
+    else if (t >= T.svDown) { const sv = box('#sv'), c = cursorAt(t); o = { s: clamp((c.x - sv.x) / sv.w, 0, 1), v: clamp(1 - (c.y - sv.y) / sv.h, 0, 1) }; }
+    $('#svh').style.left = o.s * 304 + 'px'; $('#svh').style.top = (1 - o.v) * 303 + 'px';
+    const [r, gg, b] = t >= T.svDown ? hsv(o.s, o.v) : [23, 23, 23];
+    $('#vr').textContent = r; $('#vg').textContent = gg; $('#vb').textContent = b;
+    $('#prev').style.background = `rgb(${r},${gg},${b})`;
+    const live = t >= T.svDown ? 1 : 0;
+    $('#tint').style.opacity = live;
+    $('#tint').style.background = `linear-gradient(180deg, rgb(${r},${gg},${b}) 0%, rgba(${r},${gg},${b},.75) 30%, #121212 85%)`;
+  },
+};
+KAEL.start();
+</script>
+</body></html>

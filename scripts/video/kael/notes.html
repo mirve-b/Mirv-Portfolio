@@ -1,0 +1,227 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="kael.css">
+<style>
+  #bgw { position:absolute; inset:0; background:radial-gradient(1200px 700px at 30% 40%, #1d1b1a 0%, #121212 60%); }
+  /* iPad */
+  #ipad { position:absolute; left:70px; top:58px; width:790px; height:940px; border-radius:46px; background:#050505; border:1.5px solid rgb(79,78,78);
+          box-shadow:0 40px 90px rgba(0,0,0,.55); padding:16px; }
+  #scr { position:relative; width:100%; height:100%; border-radius:32px; overflow:hidden; background:#151515;
+         background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.2px); background-size:26px 26px; }
+  .ibar { position:absolute; left:0; right:0; top:0; height:74px; display:flex; align-items:center; padding:0 26px; gap:10px; background:rgba(10,10,10,.85); border-bottom:1px solid rgba(79,78,78,.35); }
+  .ibar .tt { font-size:14px; font-weight:500; letter-spacing:.3px; color:#e9e4dc; margin-right:auto; }
+  .ibar .tt small { display:block; font-size:10px; color:#8a8a8a; letter-spacing:1.2px; margin-top:4px; font-weight:400; }
+  .tool { width:34px; height:34px; border-radius:10px; background:#232323; border:1px solid rgba(79,78,78,.4); display:grid; place-items:center; }
+  .tool svg { width:16px; height:16px; }
+  #aibtn { padding:9px 15px; border-radius:12px; background:#B71C1C; font-size:10px; font-weight:700; letter-spacing:1.2px; display:flex; align-items:center; gap:7px; }
+  #page { position:absolute; left:44px; top:110px; right:44px; }
+  #page .ln { font-family:"Avenir Next"; font-style:italic; font-size:21px; color:#efe9df; line-height:40px; min-height:40px; white-space:pre; }
+  #page .ln b { color:#e57373; font-weight:500; }
+  #sk { position:absolute; left:44px; top:300px; width:700px; height:250px; }
+  #sk path { fill:none; stroke:#efe9df; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  #sk .ray { stroke:#e5b36a; stroke-width:1.8; }
+  #sk text { font-family:"Avenir Next"; font-style:italic; font-size:15px; fill:#bdb6ab; }
+  #menu { position:absolute; right:22px; top:84px; width:230px; background:#232323; border:1px solid rgba(79,78,78,.6); border-radius:16px; padding:8px; box-shadow:0 18px 40px rgba(0,0,0,.5); transform-origin:90% 0; }
+  #menu div { padding:12px 14px; border-radius:10px; font-size:11px; letter-spacing:1.2px; color:#cfcfcf; display:flex; gap:10px; align-items:center; }
+  #menu div i { width:6px; height:6px; border-radius:50%; background:#B71C1C; }
+  #menu div.hi { background:rgba(183,28,28,.35); color:#fff; }
+  #ai { position:absolute; left:28px; right:28px; bottom:28px; height:300px; background:#0b0b0b; border:1px solid rgba(154,154,154,.22); border-radius:20px; padding:20px 24px; overflow:hidden; }
+  #ai .tabs2 { display:flex; gap:8px; margin-bottom:16px; }
+  #ai .tabs2 span { padding:7px 13px; border-radius:20px; font-size:10px; letter-spacing:1.2px; color:#7A7A7A; background:#1d1d1d; border:1px solid rgba(79,78,78,.4); }
+  #ai .tabs2 span.sel { background:rgba(183,28,28,.35); color:#fff; border-color:rgba(183,28,28,.6); }
+  #ai .tabs2 em { margin-left:auto; font-style:normal; font-size:10px; color:#7a7a7a; letter-spacing:1.2px; align-self:center; }
+  #short .s { font-size:14px; font-weight:300; color:#d6d0c6; line-height:24px; padding-left:16px; position:relative; margin-bottom:8px; }
+  #short .s::before { content:''; position:absolute; left:0; top:10px; width:6px; height:6px; border-radius:50%; background:#B71C1C; }
+  #quiz { position:absolute; left:24px; right:24px; top:72px; }
+  #quiz .q { font-size:15px; color:#efe9df; font-weight:400; margin-bottom:14px; }
+  #quiz .o { padding:12px 16px; border-radius:12px; border:1px solid rgba(154,154,154,.25); font-size:13px; font-weight:300; color:#cfcfcf; margin-bottom:9px; display:flex; align-items:center; gap:12px; }
+  #quiz .o b { width:22px; height:22px; border-radius:50%; border:1px solid rgba(154,154,154,.4); font-size:10px; display:grid; place-items:center; font-weight:500; color:#9a9a9a; flex:none; }
+  #quiz .o.ok { border-color:#e3e3e3; background:rgba(255,255,255,.08); color:#fff; }
+  #quiz .o.ok b { background:#e3e3e3; border-color:#e3e3e3; color:#111; }
+  #qres { position:absolute; right:24px; top:72px; font-size:11px; letter-spacing:1.2px; color:#e3e3e3; }
+  /* desktop window */
+  #desk { position:absolute; left:905px; top:120px; width:730px; height:820px; border-radius:26px; background:#0d0d0d; border:1.5px solid rgb(79,78,78); overflow:hidden; box-shadow:0 40px 90px rgba(0,0,0,.5); }
+  #desk .side { position:absolute; left:14px; top:14px; bottom:14px; width:170px; background:#000; border-radius:18px; border:1px solid rgba(79,78,78,.6); padding:22px 10px; }
+  #desk .side .who { display:flex; gap:9px; align-items:center; padding-left:4px; margin-bottom:34px; }
+  #desk .side .who img { width:30px; height:30px; border-radius:50%; object-fit:cover; }
+  #desk .side .who b { font-size:10px; font-weight:600; letter-spacing:.8px; display:block; }
+  #desk .side .who small { font-size:8.5px; color:#8a8a8a; }
+  #desk .side .it { padding:9px 10px; border-radius:9px; font-size:9.5px; letter-spacing:1.3px; color:rgba(255,255,255,.55); margin-bottom:5px; }
+  #desk .side .it.sel { background:rgba(183,28,28,.35); color:#fff; font-weight:700; }
+  #desk .side .nb { font-size:9.5px; color:rgba(255,255,255,.8); padding:7px 10px 7px 18px; }
+  #desk .main { position:absolute; left:198px; right:14px; top:14px; bottom:14px; }
+  #desk .tb { height:40px; border-radius:12px; background:#181818; border:1px solid rgba(79,78,78,.5); display:flex; align-items:center; padding:0 12px; gap:8px; }
+  #desk .tb span { font-size:9.5px; letter-spacing:1.3px; padding:5px 10px; border-radius:7px; color:rgba(255,255,255,.3); }
+  #desk .tb span.sel { background:rgba(183,28,28,.35); color:#fff; }
+  #sync { margin-left:auto; display:flex; align-items:center; gap:7px; font-size:9px !important; color:#9a9a9a !important; }
+  #sync i { width:7px; height:7px; border-radius:50%; background:#e3e3e3; display:inline-block; }
+  #mirror { margin-top:14px; height:350px; border-radius:16px; background:#151515; border:1px solid rgba(79,78,78,.45); padding:18px 22px; position:relative; overflow:hidden;
+            background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.2px); background-size:18px 18px; }
+  #mirror .mh { font-size:11px; color:#e9e4dc; font-weight:500; margin-bottom:10px; }
+  #mirror .ln { font-family:"Avenir Next"; font-style:italic; font-size:13px; color:#d9d3c9; line-height:24px; min-height:24px; white-space:pre; }
+  #mirror .ln b { color:#e57373; font-weight:500; }
+  #msk { position:absolute; left:22px; top:118px; width:440px; height:157px; }
+  #msk path { fill:none; stroke:#d9d3c9; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  #msk .ray { stroke:#e5b36a; stroke-width:1.8; }
+  #mtag { position:absolute; right:16px; bottom:14px; font-size:9px; letter-spacing:1.2px; color:#8a8a8a; }
+  #asg { margin-top:14px; border-radius:16px; background:#000; border:1px solid rgba(154,154,154,.2); padding:16px 18px; }
+  #asg .hh { font-size:10px; letter-spacing:1.3px; color:#9a9a9a; margin-bottom:10px; display:flex; }
+  #asg .hh em { margin-left:auto; font-style:normal; color:#6a6a6a; }
+  .row { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid rgba(154,154,154,.12); }
+  .row .ck { width:16px; height:16px; border-radius:4px; border:1.5px solid #6a6a6a; position:relative; flex:none; }
+  .row .ck.on { background:#B71C1C; border-color:#B71C1C; }
+  .row .ck.on::after { content:''; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .row .nm { font-size:11.5px; color:#e3e3e3; font-weight:400; }
+  .row .nm small { display:block; font-size:9.5px; color:#7a7a7a; margin-top:3px; letter-spacing:.3px; }
+  .row .bar { margin-left:auto; width:120px; height:5px; border-radius:3px; background:#262626; overflow:hidden; }
+  .row .bar i { display:block; height:100%; background:#B71C1C; width:0; }
+  .row .due { width:70px; text-align:right; font-size:9.5px; color:#9a9a9a; letter-spacing:.8px; }
+  #toast { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); padding:11px 16px; border-radius:12px; background:#222; border:1px solid rgba(79,78,78,.7); font-size:10.5px; color:#e9e4dc; white-space:nowrap; display:flex; gap:9px; align-items:center; }
+  #toast i { width:7px; height:7px; border-radius:50%; background:#B71C1C; }
+  #link { position:absolute; left:860px; top:520px; width:45px; height:2px; background:repeating-linear-gradient(90deg, rgba(183,28,28,.7) 0 6px, transparent 6px 11px); }
+  #pulse { position:absolute; top:-3px; width:8px; height:8px; border-radius:50%; background:#F11111; box-shadow:0 0 12px #F11111; }
+</style></head>
+<body>
+<div id="app">
+  <div id="bgw"></div>
+  <div id="ipad"><div id="scr">
+    <div class="ibar">
+      <div class="tt">Lecture 6 · Brutalism &amp; Light<small>STRUCTURES &amp; HISTORY · M.ARCH YEAR 2</small></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="#cfcfcf" stroke-width="1.6"/></svg></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="M6 18h12M8 14l6-8 3 2-6 8z" fill="none" stroke="#cfcfcf" stroke-width="1.6"/></svg></div>
+      <div id="aibtn"><svg width="12" height="12" viewBox="0 0 24 24"><path fill="#fff" d="M9 2l1.6 4.4L15 8l-4.4 1.6L9 14l-1.6-4.4L3 8l4.4-1.6zM17 12l1 2.6 2.6 1-2.6 1L17 19l-1-2.4-2.6-1 2.6-1z"/></svg>KAEL AI</div>
+    </div>
+    <div id="page"><div class="ln" id="l0"></div><div class="ln" id="l1"></div><div class="ln" id="l2"></div><div class="ln" id="l3"></div></div>
+    <svg id="sk" viewBox="0 0 700 250">
+      <path id="s0" d="M20 220 L680 220"/>
+      <path id="s1" d="M120 220 L120 120 L470 120 L470 90 L600 90 L600 150 L420 150"/>
+      <path id="s2" d="M200 120 L200 220 M330 120 L330 220"/>
+      <path id="s3" class="ray" d="M250 30 L280 118 M268 26 L298 118 M286 22 L316 118"/>
+      <path id="s4" d="M240 60 L260 40 L300 40"/>
+      <text x="470" y="200" id="st">cantilever + light slot</text>
+    </svg>
+    <div id="menu"><div id="m-short"><i></i>SHORT NOTES</div><div><i></i>DIAGRAM</div><div id="m-quiz"><i></i>QUIZ ME</div><div><i></i>FLASHCARDS</div></div>
+    <div id="ai">
+      <div class="tabs2"><span id="t-short" class="sel">SHORT NOTES</span><span>DIAGRAM</span><span id="t-quiz">QUIZ</span><em>KAEL AI</em></div>
+      <div id="short">
+        <div class="s" id="s-0"></div><div class="s" id="s-1"></div><div class="s" id="s-2"></div>
+      </div>
+      <div id="quiz">
+        <div class="q">What gives board-formed concrete its texture?</div>
+        <div class="o" id="o0"><b>A</b>A sprayed resin finish</div>
+        <div class="o" id="o1"><b>B</b>The timber planks of the formwork</div>
+        <div class="o" id="o2"><b>C</b>Polishing after curing</div>
+      </div>
+      <div id="qres">CORRECT · 4 / 5 THIS WEEK</div>
+    </div>
+  </div></div>
+  <div id="link"><div id="pulse"></div></div>
+  <div id="desk">
+    <div class="side">
+      <div class="who"><img src="img/arch/avatar.jpg"><div><b>ELIAS HART</b><small>M.Arch · The Bartlett</small></div></div>
+      <div class="it">CANVAS</div><div class="it sel">NOTES</div>
+      <div class="nb">Studio 4</div><div class="nb" style="color:#fff">Structures &amp; History</div><div class="nb">Thesis Research</div>
+      <div class="it" style="margin-top:14px">ASSIGNMENTS</div><div class="it">PORTFOLIO</div>
+    </div>
+    <div class="main">
+      <div class="tb"><span class="sel">LECTURE 6</span><span>ASSIGNMENTS</span><span id="sync"><i></i>SYNCED WITH IPAD</span></div>
+      <div id="mirror">
+        <div class="mh">Lecture 6 · Brutalism &amp; Light</div>
+        <div class="ln" id="d0"></div><div class="ln" id="d1"></div><div class="ln" id="d2"></div><div class="ln" id="d3"></div>
+        <svg id="msk" viewBox="0 0 700 250">
+          <path id="ms0" d="M20 220 L680 220"/><path id="ms1" d="M120 220 L120 120 L470 120 L470 90 L600 90 L600 150 L420 150"/>
+          <path id="ms2" d="M200 120 L200 220 M330 120 L330 220"/><path id="ms3" class="ray" d="M250 30 L280 118 M268 26 L298 118 M286 22 L316 118"/><path id="ms4" d="M240 60 L260 40 L300 40"/>
+        </svg>
+        <div id="mtag">EDITED ON IPAD · JUST NOW</div>
+      </div>
+      <div id="asg">
+        <div class="hh">ASSIGNMENTS &amp; TESTS<em>THIS WEEK</em></div>
+        <div class="row"><div class="ck" id="ck0"></div><div class="nm">Lecture 6 notes<small>Structures &amp; History</small></div><div class="bar"><i id="b0"></i></div><div class="due">TODAY</div></div>
+        <div class="row"><div class="ck"></div><div class="nm">Studio 4 · Final crit boards<small>4 of 6 boards done</small></div><div class="bar"><i style="width:66%"></i></div><div class="due">FRI 17:00</div></div>
+        <div class="row"><div class="ck"></div><div class="nm">Structures II · Class test<small>Revision quiz ready</small></div><div class="bar"><i id="b2" style="width:40%"></i></div><div class="due">TUE 10:00</div></div>
+        <div class="row"><div class="ck on"></div><div class="nm">Thesis proposal<small>Submitted 2 days early</small></div><div class="bar"><i style="width:100%"></i></div><div class="due">DONE</div></div>
+      </div>
+    </div>
+    <div id="toast"><i></i>Saved to your KAEL profile · on-time streak 14 weeks</div>
+  </div>
+  <div id="ink"></div>
+  <svg id="cursor" viewBox="0 0 20 30"><path d="M1.5 1.5 L1.5 23 L6.6 18.2 L10 26.6 L13.4 25.2 L10 17 L17 17 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="cat.js"></script>
+<script src="motion.js"></script>
+<script>
+const { p, eo, eio, back, lerp, $, $$, box, shift, union, fit, WIDE, typed } = KAEL;
+const L = ['Brutalism · <b>honest</b> material, mass over ornament', 'board-formed concrete = timber grain left on the wall', 'light as material → slots, skylights, deep reveals', ''];
+const LP = L.map((s) => s.replace(/<\/?b>/g, ''));
+const SH = ['Brutalism favours raw, honest materials and heavy mass over decoration.', 'Board-formed concrete keeps the timber grain of its formwork as surface texture.', 'Light is designed like a material: slots, skylights and deep reveals shape the space.'];
+const T = { draw: .9, l0: 1.0, l1: 2.2, l2: 3.4, ai: 5.4, short: 6.4, quizTab: 10.2, answer: 11.7, desk: 13.6, check: 14.3, end: 17.6 };
+const LAG = .35;
+function rich(i, n) { // typed plain text, re-wrapped with the bold span
+  const s = LP[i].slice(0, n), m = L[i].match(/<b>(.*?)<\/b>/);
+  if (!m) return s; const a = L[i].indexOf('<b>'), e = a + m[1].length;
+  if (n <= a) return s; return s.slice(0, a) + '<b>' + s.slice(a, Math.min(n, e)) + '</b>' + s.slice(e);
+}
+function sketch(ids, t, t0) {
+  const seg = [[0, .5], [.4, 1.5], [1.3, 2.0], [1.9, 2.6], [2.4, 2.9]];
+  ids.forEach((id, i) => { const el = $('#' + id), len = el.getTotalLength(), u = eo(p(t, t0 + seg[i][0], t0 + seg[i][1]));
+    el.style.strokeDasharray = len; el.style.strokeDashoffset = len * (1 - u); });
+}
+window.FILM = {
+  duration: T.end,
+  cursorStart: { x: 640, y: 820 },
+  beats() {
+    const ai = box('#aibtn'), ms = box('#m-short'), tq = box('#t-quiz'), o1 = box('#o1'), ck = box('#ck0');
+    const ip = box('#ipad');
+    const IPZ = fit({ x: ip.x, y: ip.y + 320, w: ip.w, h: ip.h - 320, cx: ip.cx, cy: ip.y + 320 + (ip.h - 320) / 2 }, { pad: 30, max: 1.35 });
+    const DK = fit(box('#desk'), { pad: 40, max: 1.25 });
+    // menu items are positioned inside the ipad screen; offsets need the ipad padding
+    return [
+      { t: 0, shot: WIDE },
+      { t: T.ai, act: 'click', shot: WIDE, cursor: { x: ai.cx + 4, y: ai.cy + 3 } },
+      { t: T.short, act: 'click', shot: WIDE, cursor: { x: ms.cx, y: ms.cy + 2 } },
+      { t: T.short + 1.2, shot: IPZ },
+      { t: T.quizTab, act: 'click', shot: IPZ, cursor: { x: tq.cx + 3, y: tq.cy + 3 } },
+      { t: T.answer, act: 'click', shot: IPZ, cursor: { x: o1.x + 160, y: o1.cy + 3 } },
+      { t: T.check, act: 'click', shot: DK, cursor: { x: ck.cx + 3, y: ck.cy + 3 }, lead: .5 },
+      { t: T.check + 2.2, shot: WIDE },
+    ];
+  },
+  scene(t) {
+    // writing on the ipad, mirrored on the desktop a moment later
+    [T.l0, T.l1, T.l2].forEach((t0, i) => {
+      const n = typed(LP[i], t0, t, 30).length, nd = typed(LP[i], t0 + LAG, t, 30).length;
+      $('#l' + i).innerHTML = rich(i, n); $('#d' + i).innerHTML = rich(i, nd);
+    });
+    sketch(['s0', 's1', 's2', 's3', 's4'], t, T.draw + 1.6);
+    sketch(['ms0', 'ms1', 'ms2', 'ms3', 'ms4'], t, T.draw + 1.6 + LAG);
+    $('#st').style.opacity = p(t, T.draw + 4.3, T.draw + 4.8);
+    // sync pulse travels whenever something is written
+    const act = t > T.l0 && t < T.draw + 4.6;
+    $('#pulse').style.left = (((t * 1.6) % 1) * 40) + 'px'; $('#pulse').style.opacity = act ? 1 : .0;
+    $('#mtag').style.opacity = act ? 1 : .45;
+    // kael ai menu
+    const mo = eo(p(t, T.ai, T.ai + .22)) * (1 - p(t, T.short + .05, T.short + .25));
+    $('#menu').style.opacity = mo; $('#menu').style.transform = `scale(${lerp(.92, 1, mo)})`;
+    $('#m-short').classList.toggle('hi', t > T.short - .5);
+    // ai panel rises, short notes stream
+    const ap = eo(p(t, T.short + .1, T.short + .6));
+    $('#ai').style.opacity = ap; $('#ai').style.transform = `translateY(${(1 - ap) * 40}px)`;
+    const quiz = t >= T.quizTab;
+    $('#t-short').classList.toggle('sel', !quiz); $('#t-quiz').classList.toggle('sel', quiz);
+    SH.forEach((s, i) => { $('#s-' + i).textContent = typed(s, T.short + .6 + i * 1.0, t, 90); });
+    $('#short').style.opacity = quiz ? 0 : 1;
+    const qa = p(t, T.quizTab + .05, T.quizTab + .35);
+    $('#quiz').style.opacity = quiz ? qa : 0; $('#quiz').style.transform = `translateY(${(1 - qa) * 10}px)`;
+    $('#o1').classList.toggle('ok', t >= T.answer);
+    $('#qres').style.opacity = p(t, T.answer + .15, T.answer + .45);
+    // desktop: the lecture note task completes
+    $('#b0').style.width = (lerp(70, 100, eo(p(t, T.check, T.check + .5)))) + '%';
+    $('#ck0').classList.toggle('on', t >= T.check);
+    $('#b2').style.width = (40 + 35 * eo(p(t, T.answer + .2, T.answer + .9))) + '%';
+    const to = eo(p(t, T.check + .35, T.check + .75));
+    $('#toast').style.opacity = to; $('#toast').style.transform = `translate(-50%, ${(1 - to) * 14}px)`;
+  },
+};
+// menu, ai panel and quiz live inside the ipad: hide until used
+KAEL.start();
+</script>
+</body></html>

@@ -558,23 +558,22 @@ function App() {
                         }
                       >
                         {projectView ? (
-                          galleryEntranceRef.current ? (
-                            <motion.div
-                              key={`gallery-enter-${route.projectId}`}
-                              custom={1}
-                              variants={pageVariants}
-                              initial="initial"
-                              animate="animate"
-                              transition={pageSlideTween}
-                              onAnimationComplete={() => {
-                                galleryEntranceRef.current = false
-                              }}
-                            >
-                              {projectView}
-                            </motion.div>
-                          ) : (
-                            projectView
-                          )
+                          // The wrapper stays mounted for the page's whole life: dropping it once the
+                          // entrance ends would change the tree and remount the page (it would show twice).
+                          // `initial` is only read on mount, so later renders don't replay the slide.
+                          <motion.div
+                            key={`gallery-enter-${route.projectId}`}
+                            custom={1}
+                            variants={pageVariants}
+                            initial={galleryEntranceRef.current ? 'initial' : false}
+                            animate="animate"
+                            transition={pageSlideTween}
+                            onAnimationComplete={() => {
+                              galleryEntranceRef.current = false
+                            }}
+                          >
+                            {projectView}
+                          </motion.div>
                         ) : (
                           <div className={styles.pageLoading}>
                             <span className={styles.pageLoadingSpinner} />
