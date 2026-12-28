@@ -3,9 +3,9 @@
   bottom: 0;
   left: calc(
     max((100vw - min(100vw, var(--container-max))) / 2, 0px) +
-      min(100vw, var(--container-max)) * 0.345
+      min(100vw, var(--container-max)) * 0.74
   );
-  /* Desktop: sit above the form fields */
+  /* Desktop: on the right, clear of the footer's line on the left */
   z-index: 50;
   transform: translateX(-58%);
   pointer-events: none;
@@ -38,8 +38,7 @@
   padding: 0.625rem 1rem;
   width: max-content;
   max-width: 11.5rem;
-  /* on theme: square, a sand hairline, near-black, sand Montserrat (solid, so the little
-     tail underneath matches it exactly) */
+  /* the navbar's frosted black glass: no border, no tail, just the blur behind sand Montserrat */
   font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 300;
@@ -47,29 +46,17 @@
   line-height: 1.45;
   text-align: center;
   color: var(--color-sand);
-  border: 1px solid rgba(230, 216, 198, 0.35);
+  border: 0;
   border-radius: 0;
-  background: rgb(10, 9, 8);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
   transform: translateX(-50%);
 }
 
 .bubble span {
   display: block;
   white-space: nowrap;
-}
-
-.bubble::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  border-right: 1px solid rgba(230, 216, 198, 0.35);
-  border-bottom: 1px solid rgba(230, 216, 198, 0.35);
-  background: rgb(10, 9, 8);
-  transform: translateX(-50%) rotate(45deg) translateY(-5px);
 }
 
 @media (max-width: 834px) {
@@ -102,13 +89,6 @@
     transform: none;
   }
 
-  .rootMobile .bubble::after {
-    left: auto;
-    right: 1.25rem;
-    width: 7px;
-    height: 7px;
-    transform: rotate(45deg) translateY(-3.5px);
-  }
 }
 
 /* phones: small text reads too thin on a phone screen, so it goes up a weight step

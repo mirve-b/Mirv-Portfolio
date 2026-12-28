@@ -9,6 +9,7 @@ import introMp4 from '../../assets/mable-main.mp4'
 import sliceAMp4 from '../../assets/mable-slice-a.mp4'
 import sliceBMp4 from '../../assets/mable-slice-b.mp4'
 import introPoster from '../../assets/mable-intro-poster.webp'
+import { CanvasFilm, useCanvasFilms } from '../CanvasFilm/CanvasFilm'
 import styles from './FounderSection.module.css'
 
 /**
@@ -23,6 +24,8 @@ export function FounderSection() {
   const reduced = useReducedMotion()
   // phones and tablets: the section is still (see below)
   const lite = useLiteMedia()
+  // the strip slices are painted on canvases, so only the main film is a video (see CanvasFilm)
+  const canvasFilms = useCanvasFilms()
   // native scroll timeline where supported (see FounderSection.module.css); framer-motion otherwise
   // phones and tablets: all three films play, but as one still group. Nothing moves on its own
   // with the scroll and nothing pins: the frame and its strip scroll past together, like a picture
@@ -64,7 +67,17 @@ export function FounderSection() {
     return () => observer.disconnect()
   }, [])
 
-  const film = (i: number, className: string, src: string) => (
+  const film = (i: number, className: string, src: string) =>
+    i !== 0 && canvasFilms ? (
+      <CanvasFilm
+        src={src}
+        className={className}
+        preload="none"
+        videoRef={(el) => {
+          videoRefs.current[i] = el
+        }}
+      />
+    ) : (
     <video
       ref={(el) => {
         videoRefs.current[i] = el

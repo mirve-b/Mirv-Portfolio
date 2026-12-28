@@ -11,15 +11,10 @@ import whitePolkaImg from '../../assets/Collage/white polka.webp'
 import paperclipImg from '../../assets/Collage/PaperClip.webp'
 import uiUxImg from '../../assets/Notes/ui_ux.webp'
 import { useIsMobile } from '../../lib/useIsMobile'
-import { useReducedMotion } from '../../lib/useReducedMotion'
 import type { ExpertiseCategory } from '../../lib/pageNavigation'
-import { assembleItem, staggerContainer } from '../../lib/motion'
 import { CollageBlackPage } from './CollageBlackPage'
 import { CollageOrchid } from './CollageOrchid'
 import styles from './AboutSection.module.css'
-
-/** How long the collage's intro takes to finish (the last piece, the bubble: 1.6s delay + 0.5s). */
-const INTRO_MS = 2100
 
 const SKILL_LINKS = [
   { id: 'art' as const, label: 'Art portfolio', image: artImg, className: styles.noteArt },
@@ -84,45 +79,12 @@ function SkillsCollage({ onSelectCategory, isHomeActive }: SkillsCollageProps) {
   // a tap that opens the folder must never also pick a note
   const openedAt = useRef(0)
   const [folderPhase, setFolderPhase] = useState<FolderPhase>('idle')
-  // the pieces wait off-stage until the collage scrolls into view, then lay themselves down
-  const reducedMotion = useReducedMotion()
-  const [intro, setIntro] = useState<'wait' | 'play'>(() => (reducedMotion ? 'play' : 'wait'))
-  // the folder only answers hover/taps once every piece has landed (the intro's last piece, the
-  // bubble, finishes 2.1s in), so it can't spring open while the collage is still assembling
-  const introDone = useRef(reducedMotion)
   const fileFrontRef = useRef<HTMLImageElement>(null)
 
-  useEffect(() => {
-    const el = collageRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        setIntro('play')
-        observer.disconnect()
-      },
-      { threshold: 0.3 },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
   const openFolder = useCallback(() => {
-    if (!introDone.current) return
     openedAt.current = performance.now()
     setFolderPhase('open')
   }, [])
-
-  useEffect(() => {
-    if (intro !== 'play' || introDone.current) return
-    const timer = window.setTimeout(() => {
-      introDone.current = true
-      // the pointer may already be resting on the folder: open it now, as if it had just arrived
-      const front = fileFrontRef.current
-      if (!tapMode && front?.matches(':hover')) openFolder()
-    }, INTRO_MS)
-    return () => window.clearTimeout(timer)
-  }, [intro, tapMode, openFolder])
 
   const closeFolder = useCallback(() => {
     setFolderPhase((phase) => (phase === 'open' ? 'closing' : phase))
@@ -214,11 +176,9 @@ function SkillsCollage({ onSelectCategory, isHomeActive }: SkillsCollageProps) {
     <motion.div
       ref={collageRef}
       className={styles.collage}
-      variants={assembleItem}
       data-open={folderPhase === 'open' ? '' : undefined}
       data-closing={folderPhase === 'closing' ? '' : undefined}
       data-mobile={isMobile ? '' : undefined}
-      data-intro={intro}
       aria-label="Skills collage. Hover folder front to reveal navigation notes"
       onMouseLeave={tapMode ? undefined : closeFolder}
       onBlur={(event) => {
@@ -228,7 +188,8 @@ function SkillsCollage({ onSelectCategory, isHomeActive }: SkillsCollageProps) {
         }
       }}
     >
-      <AnimatePresence mode="wait">
+      {/* no pop on load: the hint is simply there; it pops only when the folder opens and closes */}
+      <AnimatePresence mode="wait" initial={false}>
         {folderPhase === 'idle' ? (
           <motion.div
             key={tapMode ? 'tap-bubble' : 'hover-bubble'}
@@ -381,14 +342,9 @@ export function AboutSection({
   return (
     <section className={`${styles.section} ${styles.collageOnly}`} aria-label="Skills collage">
       <div className={styles.container}>
-        <motion.div
-          className={styles.skillsCol}
-          variants={staggerContainer(0.15)}
-          initial="hidden"
-          animate="visible"
-        >
+        <div className={styles.skillsCol}>
           <SkillsCollage onSelectCategory={onSelectCategory} isHomeActive={isHomeActive} />
-        </motion.div>
+        </div>
       </div>
     </section>
   )

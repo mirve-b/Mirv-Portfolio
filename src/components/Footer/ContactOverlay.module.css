@@ -1,0 +1,340 @@
+/* the contact sheet: slides down from the top and covers the screen, on the expertise grid */
+.overlay {
+  --line: rgba(230, 216, 198, 0.16);
+  --dim: rgba(230, 216, 198, 0.55);
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  background: var(--color-bg);
+  color: var(--color-sand);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--container-max);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(18px, 3vh, 32px) var(--container-padding) clamp(18px, 4vh, 40px);
+}
+
+.rule {
+  display: block;
+  height: 1px;
+  background: var(--line);
+}
+
+/* spec strip: crosshair, step count, a progress hairline, close, crosshair */
+.head {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  padding: 14px 0;
+  font-family: var(--font-display);
+  font-size: clamp(9px, 0.7vw, 11px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.track {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+}
+
+.track i {
+  position: absolute;
+  inset: 0;
+  background: var(--color-sand);
+  transform-origin: left center;
+}
+
+.close {
+  display: inline-flex;
+  gap: 0.6em;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--color-sand);
+  transition: opacity 0.3s ease;
+}
+
+.close:hover,
+.close:focus-visible {
+  opacity: 0.7;
+}
+
+.cross {
+  position: relative;
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+}
+
+.cross::before,
+.cross::after {
+  content: '';
+  position: absolute;
+  background: var(--color-sand);
+}
+
+.cross::before {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+.cross::after {
+  left: 0;
+  top: 5px;
+  width: 11px;
+  height: 1px;
+}
+
+/* one big cell with corner brackets */
+.cell {
+  position: relative;
+  flex: 1;
+  display: flex;
+  border: 1px solid var(--line);
+}
+
+.corner {
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--color-sand);
+  pointer-events: none;
+}
+
+.corner[data-pos='tl'] { top: 12px; left: 12px; border-top-width: 1px; border-left-width: 1px; }
+.corner[data-pos='tr'] { top: 12px; right: 12px; border-top-width: 1px; border-right-width: 1px; }
+.corner[data-pos='bl'] { bottom: 12px; left: 12px; border-bottom-width: 1px; border-left-width: 1px; }
+.corner[data-pos='br'] { bottom: 12px; right: 12px; border-bottom-width: 1px; border-right-width: 1px; }
+
+.body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: clamp(28px, 5vw, 72px) clamp(22px, 6vw, 96px) clamp(24px, 4vw, 48px);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  max-width: 62rem;
+}
+
+.num {
+  margin: 0 0 clamp(1.5rem, 4vh, 3rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.5vw, 5rem);
+  font-weight: 200;
+  line-height: 0.85;
+  color: var(--color-sand);
+}
+
+.q {
+  margin: 0 0 clamp(1.75rem, 4vh, 3rem);
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.2rem + 2.8vw, 4.25rem);
+  font-weight: 200;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  color: var(--color-sand);
+}
+
+.q em {
+  font-style: normal;
+  font-weight: 500;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 0.35em 0 0.45em;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.6rem);
+  font-weight: 300;
+  color: var(--color-sand);
+  caret-color: var(--color-sand);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(230, 216, 198, 0.28);
+  border-radius: 0;
+  transition: border-color 0.3s ease;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: rgba(230, 216, 198, 0.22);
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-sand);
+}
+
+/* a big open field: the space to bark it all out */
+.textarea {
+  flex: 1;
+  min-height: clamp(10rem, 30vh, 22rem);
+  font-size: clamp(1.15rem, 0.9rem + 0.9vw, 1.75rem);
+  line-height: 1.5;
+  resize: none;
+}
+
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-sand);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-bg) inset;
+  box-shadow: 0 0 0 1000px var(--color-bg) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.help {
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(9px, 0.72vw, 11px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(230, 216, 198, 0.4);
+}
+
+.helpWarn {
+  color: #f0a3a3;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: clamp(1.5rem, 4vh, 3rem);
+}
+
+.back {
+  font-family: var(--font-display);
+  font-size: clamp(10px, 0.8vw, 13px);
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--dim);
+  transition: color 0.3s ease;
+}
+
+.back:hover,
+.back:focus-visible {
+  color: var(--color-sand);
+}
+
+/* the expertise pages' Explore button: label and a ringed arrow that fills on hover */
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(10px, 0.8vw, 13px);
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-sand);
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.next[data-ready],
+.nav > .next:only-child,
+.body[role='status'] .next {
+  opacity: 1;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 3.4vw, 56px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(230, 216, 198, 0.5);
+  border-radius: 50%;
+  transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+
+.ring svg {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.next[data-ready]:hover .ring,
+.next[data-ready]:focus-visible .ring,
+.body[role='status'] .next:hover .ring {
+  background: var(--color-sand);
+  border-color: var(--color-sand);
+  color: #000;
+}
+
+.next:hover .ring svg,
+.next:focus-visible .ring svg {
+  transform: translateX(3px);
+}
+
+.next:disabled {
+  cursor: wait;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 834px) {
+  .head {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .head > .cross {
+    display: none;
+  }
+
+  .head .track {
+    display: none;
+  }
+
+  .head {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+/* phones: thin text goes up a weight step to stay readable */
+@media (max-width: 834px) {
+  .q, .num {
+    font-weight: 300;
+  }
+
+  .input, .textarea {
+    font-weight: 400;
+  }
+
+  .head, .help, .back, .next, .close {
+    font-weight: 500;
+  }
+}

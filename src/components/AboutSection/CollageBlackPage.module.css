@@ -10,24 +10,3 @@
   pointer-events: none;
   filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
 }
-
-/* intro: it's the first piece down when the collage scrolls into view
-   (the collage sets data-intro="play") */
-[data-intro='play'] .page {
-  animation: dropIn 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0s backwards;
-}
-
-@keyframes dropIn {
-  from {
-    opacity: 0;
-    translate: 14% -22%;
-    rotate: 16deg;
-    scale: 1.08;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-intro] .page {
-    animation: none;
-  }
-}

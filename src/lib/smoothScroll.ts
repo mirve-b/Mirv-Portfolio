@@ -18,9 +18,11 @@ export function startSmoothScroll(): void {
   if (touchOnly || reduced) return
   lenis = new Lenis({
     autoRaf: true,
-    // how much of the remaining distance is covered each frame: lower is silkier and more controlled
-    lerp: 0.085,
-    wheelMultiplier: 0.9,
+    // time-based glide: every wheel step, slow or fast, eases out over the same stretch (expo out),
+    // so a quick flick feels as smooth as a slow scroll instead of rushing to catch up
+    duration: 1.2,
+    easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    wheelMultiplier: 1,
     smoothWheel: true,
     syncTouch: false,
   })

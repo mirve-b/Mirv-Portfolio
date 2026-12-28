@@ -10,6 +10,7 @@ import sliceAMp4 from '../../assets/hero-slice-a.mp4'
 import sliceBMp4 from '../../assets/hero-slice-b.mp4'
 import heroMov from '../../assets/hero.mov'
 import heroPoster from '../../assets/hero-poster.webp'
+import { CanvasFilm, useCanvasFilms } from '../CanvasFilm/CanvasFilm'
 import styles from './Hero.module.css'
 
 type HeroProps = {
@@ -27,6 +28,8 @@ export function Hero({ active = true }: HeroProps) {
   const reduced = useReducedMotion()
   // phones and low-powered devices play only the main film; the strip is a plain dark panel
   const lite = useLiteMedia()
+  // the strip slices are painted on canvases, so only the main film is a video (see CanvasFilm)
+  const canvasFilms = useCanvasFilms()
 
   // Safari (every iPhone browser) runs scroll-linked animations on the main thread, apart from the
   // scroll itself, so they update in steps and the hero trembles. There the hero eases toward the
@@ -111,7 +114,15 @@ export function Hero({ active = true }: HeroProps) {
   }, [active])
 
   const film = (i: number, className: string, src: string) =>
-    lite && i !== 0 ? null : (
+    lite && i !== 0 ? null : i !== 0 && canvasFilms ? (
+      <CanvasFilm
+        src={src}
+        className={className}
+        videoRef={(el) => {
+          videoRefs.current[i] = el
+        }}
+      />
+    ) : (
     <video
       ref={(el) => {
         videoRefs.current[i] = el

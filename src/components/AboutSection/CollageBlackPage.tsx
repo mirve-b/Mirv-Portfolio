@@ -3,7 +3,7 @@ import styles from './CollageBlackPage.module.css'
 
 /**
  * COLLAGE BLACK PAGE: the black sheet laid behind the folder, running off to the right.
- * Position, size and its intro animation all live in CollageBlackPage.module.css.
+ * Position and size live in CollageBlackPage.module.css.
  */
 export function CollageBlackPage() {
   return (

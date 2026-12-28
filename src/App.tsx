@@ -17,7 +17,6 @@ import { ExpertiseSection } from './components/ExpertiseSection'
 import { LazyFooter } from './components/Footer/LazyFooter'
 import { Hero } from './components/Hero'
 import { IntroSplash } from './components/IntroSplash'
-import { NameMarquee } from './components/NameMarquee'
 import { CURTAIN_COVER_S, CURTAIN_HOLD_MS, PageCurtain, type CurtainPhase } from './components/PageCurtain'
 import { Navbar } from './components/Navbar'
 import { AboutIntro } from './components/AboutIntro'
@@ -591,7 +590,6 @@ function App() {
               data-hidden={isProject ? 'true' : undefined}
               aria-hidden={isProject}
             >
-              <NameMarquee />
               <LazyFooter
                 scrollPfpEnabled={!isProject}
                 scrollPfpKey={isHome ? 'home' : 'expertise'}
