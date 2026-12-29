@@ -337,7 +337,8 @@
   .collage {
     width: min(100%, 17.5rem);
     margin-inline: auto;
-    transform: translateX(-14%);
+    /* the folder and black page centred on the screen (the orchid still bleeds off the left) */
+    transform: translateX(-21%);
   }
 
   .mobileBackPage {
@@ -571,7 +572,8 @@
 
 @media (max-width: 834px) and (pointer: coarse) {
   .collage {
-    transform: translateX(-28%);
+    /* centred on the screen like everywhere else (it was pushed well left of centre) */
+    transform: translateX(-21%);
   }
 }
 
