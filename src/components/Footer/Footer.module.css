@@ -261,9 +261,12 @@
     padding-bottom: 0;
   }
 
+  /* the links run edge to edge under © and Back to top, no gap on the right */
   .links {
     order: 3;
     width: 100%;
+    justify-content: space-between;
+    column-gap: 0.75rem;
   }
 }
 
