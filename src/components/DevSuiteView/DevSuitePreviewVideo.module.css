@@ -1,7 +1,8 @@
 .previewVideoWrap {
   position: relative;
   width: 100%;
-  border-radius: 8px;
+  /* square, like the hairline cells and corner brackets around it */
+  border-radius: 0;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.03);
   line-height: 0;

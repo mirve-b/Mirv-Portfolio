@@ -1,0 +1,176 @@
+<!doctype html>
+<!--
+  DOSIS thumbnail: a 9 s seamless loop for the portfolio's Development page, built from the site's own
+  pieces (the bg.jpg gradient, the wordmark, the Pack tubes from components/Pack.tsx, its three fonts).
+  Rendered frame by frame with ../render-html.mjs (W=1280 H=720), which calls render(t).
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Jura:wght@500&family=Tenor+Sans&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #6a6b7a; }
+  .stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  .bg { position: absolute; left: 50%; top: 50%; width: 1500px; height: 1417px; margin: -708px 0 0 -750px;
+        background: url(bg.jpg) center / cover no-repeat; will-change: transform; }
+  .grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+  .brand { position: absolute; left: 0; right: 0; top: 0; height: 720px; display: grid; place-items: center; transform-origin: 50% 0; }
+  .brandInner { display: flex; flex-direction: column; align-items: center; }
+  .year { font: 500 15px/1 Jura, monospace; letter-spacing: .08em; color: #2a2e36; margin-bottom: 18px; }
+  .mark { width: 330px; height: auto; display: block; }
+  .tag { margin-top: 18px; font: 400 15px/1 Inter, sans-serif; letter-spacing: .1em; color: #15181d; white-space: pre; }
+  .tag span { display: inline-block; }
+  .shelf { position: absolute; left: 0; right: 0; top: 214px; height: 400px; display: flex; justify-content: center; gap: 6px; }
+  .pack { width: 248px; height: 310px; will-change: transform, opacity; }
+  .floor { position: absolute; left: 150px; right: 150px; top: 487px; height: 1px; background: rgba(20, 24, 30, .28); transform-origin: 50% 50%; }
+  .ticker { position: absolute; left: 0; right: 0; bottom: 34px; height: 20px; overflow: hidden;
+            -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+  .tickerRow { position: absolute; top: 0; white-space: nowrap; font: 500 13px/20px Jura, monospace; letter-spacing: .22em; color: #1d2128; }
+  .pack-code { font-family: Jura, monospace; font-size: 7.5px; font-weight: 500; letter-spacing: .08em; }
+  .pack-name { font-family: Inter, sans-serif; font-size: 6.5px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bg" id="bg"></div>
+  <div class="grain"></div>
+  <div class="floor" id="floor"></div>
+  <div class="shelf" id="shelf"></div>
+  <div class="brand" id="brand">
+    <div class="brandInner">
+      <div class="year" id="year">20.26</div>
+      <img class="mark" id="mark" src="wordmark.svg" alt="" />
+      <div class="tag" id="tag"></div>
+    </div>
+  </div>
+  <div class="ticker" id="ticker"><div class="tickerRow" id="tickerRow"></div></div>
+</div>
+<script>
+// ---- the Pack tubes, drawn exactly as DOSIS components/Pack.tsx draws them (unlabelled) ----
+const FLOOR = 440;
+const forms = {
+  jar:    { glass: { x: 84, y: 286, w: 232, h: 154 }, core: { x: 122, y: 286, w: 156, h: 126 }, cap: { x: 84, y: 204, w: 232, h: 78 }, text: 356 },
+  tall:   { glass: { x: 132, y: 174, w: 136, h: 266 }, core: { x: 144, y: 174, w: 112, h: 244 }, cap: { x: 138, y: 40, w: 124, h: 130 }, text: 344 },
+  serum:  { glass: { x: 134, y: 214, w: 132, h: 226 }, core: { x: 150, y: 214, w: 100, h: 196 }, cap: { x: 140, y: 112, w: 120, h: 98 }, text: 336 },
+  capped: { glass: { x: 116, y: 224, w: 168, h: 216 }, core: { x: 132, y: 224, w: 136, h: 188 }, cap: { x: 116, y: 62, w: 168, h: 158 }, text: 336 },
+};
+const products = [
+  { code: '20.04', name: 'Barrier Cream', shape: 'jar', core: ['#b4c3cd', '#7d94a6', '#3f4f5e'] },
+  { code: '20.08', name: 'Benzoyl Wash', shape: 'tall', core: ['#9db2c1', '#4d6072', '#161e28'] },
+  { code: '20.16', name: 'Retinoid Serum', shape: 'serum', core: ['#6f879a', '#232e3a', '#06080b'] },
+  { code: '20.26', name: 'Azelaic Cream', shape: 'capped', core: ['#33404d', '#0b0e13', '#000000'] },
+];
+const corePath = ({ x, y, w, h }) => { const r = x + w, b = y + h; return `M${x} ${y}H${r}L${r - 4} ${b - 16}L${r - 12} ${b}H${x + 12}L${x + 4} ${b - 16}Z`; };
+function pack(p, id) {
+  const { glass, core, cap, text } = forms[p.shape]; const t = p.core; const url = (s) => `url(#${id}-${s})`;
+  return `<svg class="pack" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg"><defs>
+    <linearGradient id="${id}-core" x2="0" y2="1"><stop offset="0" stop-color="${t[0]}"/><stop offset=".5" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/></linearGradient>
+    <linearGradient id="${id}-sheen"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".14" stop-color="#fff" stop-opacity=".04"/><stop offset=".36" stop-color="#000" stop-opacity=".3"/><stop offset=".62" stop-color="#000" stop-opacity=".22"/><stop offset=".84" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".26"/></linearGradient>
+    <linearGradient id="${id}-glass"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".07" stop-color="#dfe8ee" stop-opacity=".4"/><stop offset=".5" stop-color="#f4f8fa" stop-opacity=".6"/><stop offset=".93" stop-color="#cfdae2" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="${id}-cap"><stop offset="0" stop-color="#2b2f35"/><stop offset=".05" stop-color="#0b0c0e"/><stop offset=".7" stop-color="#050607"/><stop offset=".96" stop-color="#15181c"/><stop offset="1" stop-color="#3a4048"/></linearGradient>
+    <linearGradient id="${id}-gloss" x1="1" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="${id}-fade" gradientUnits="userSpaceOnUse" x1="0" y1="${FLOOR}" x2="0" y2="${FLOOR - 58}"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="${id}-mirror" maskUnits="userSpaceOnUse" x="0" y="${FLOOR - 60}" width="400" height="60"><path d="M0 ${FLOOR - 60}h400v60H0z" fill="${url('fade')}"/></mask>
+    <linearGradient id="${id}-glint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="${id}-clip"><rect x="${glass.x}" y="${cap.y}" width="${Math.max(glass.w, cap.w)}" height="${FLOOR - cap.y}" rx="4"/></clipPath>
+  </defs>
+  <g transform="matrix(1 0 0 -1 0 ${FLOOR * 2 + 1})"><use href="#${id}-bottle" mask="${url('mirror')}"/></g>
+  <g id="${id}-bottle">
+    <rect x="${glass.x}" y="${glass.y}" width="${glass.w}" height="${glass.h}" rx="4" fill="${url('glass')}"/>
+    <path d="M${core.x + 20} ${FLOOR - 13}H${core.x + core.w - 20}L${core.x + core.w - 8} ${FLOOR - 3}H${core.x + 8}Z" fill="${t[2]}" opacity=".85"/>
+    <path d="${corePath(core)}" fill="${url('core')}"/>
+    <path d="${corePath(core)}" fill="${url('sheen')}"/>
+    <path d="M${glass.x + 4} ${glass.y + 4}V${FLOOR - 6}M${glass.x + glass.w - 4} ${glass.y + 4}V${FLOOR - 6}" stroke="#fff" stroke-opacity=".9" stroke-width="1.4"/>
+    <rect x="${glass.x + .5}" y="${glass.y + .5}" width="${glass.w - 1}" height="${glass.h - 1}" rx="4" fill="none" stroke="#3b4753" stroke-opacity=".55"/>
+  </g>
+  <rect x="${cap.x + 8}" y="${cap.y + cap.h}" width="${cap.w - 16}" height="5" fill="#000"/>
+  <rect x="${cap.x}" y="${cap.y}" width="${cap.w}" height="${cap.h}" rx="2.5" fill="${url('cap')}"/>
+  <path d="M${cap.x + cap.w - 2} ${cap.y + 2}V${cap.y + cap.h - 2}H${cap.x + cap.w * .58}Q${cap.x + cap.w * .86} ${cap.y + cap.h * .7} ${cap.x + cap.w - 2} ${cap.y + 2}Z" fill="${url('gloss')}"/>
+  <g fill="#eaf4fb" text-anchor="middle"><text class="pack-code" x="200.5" y="${text}">${p.code}</text><text class="pack-name" x="200" y="${text + 13}">${p.name}</text></g>
+  <g clip-path="${url('clip')}"><rect class="glint" x="-60" y="${cap.y}" width="60" height="${FLOOR - cap.y}" fill="${url('glint')}" transform="skewX(-18)"/></g>
+</svg>`;
+}
+const shelf = document.getElementById('shelf');
+shelf.innerHTML = products.map((p, i) => pack(p, 'p' + i)).join('');
+const packs = [...shelf.querySelectorAll('.pack')];
+const glints = [...shelf.querySelectorAll('.glint')];
+
+const TAG = 'ONLINE DERMATOLOGY CLINIC.';
+const tag = document.getElementById('tag');
+tag.innerHTML = [...TAG].map((c) => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+const tagChars = [...tag.children];
+const CONCERNS = 'ACNE  ·  ROSACEA  ·  PIGMENTATION  ·  ECZEMA  ·  FLAKING  ·  FINE LINES  ·  ';
+const tickerRow = document.getElementById('tickerRow');
+tickerRow.textContent = CONCERNS.repeat(6);
+
+const $ = (id) => document.getElementById(id);
+const bg = $('bg'), brand = $('brand'), year = $('year'), mark = $('mark'), floor = $('floor'), ticker = $('ticker');
+
+// ---- timing helpers ----
+const T = 9;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const outExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const outBack = (x) => { const c = 1.35; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const inCubic = (x) => x * x * x;
+
+window.render = (t) => {
+  t = ((t % T) + T) % T;
+  const loop = (t / T) * Math.PI * 2;
+
+  // the gradient breathes once per loop, so the end meets the start
+  const breathe = (1 - Math.cos(loop)) / 2;
+  bg.style.transform = `translate(${Math.sin(loop) * 14}px, ${breathe * -18}px) scale(${1 + breathe * 0.07})`;
+
+  // wordmark: in (0.4 → 1.6), lift to the top (3.0 → 3.9), out (7.3 → 8.2)
+  const yearIn = outExpo(span(t, 0.3, 1.2));
+  const markIn = outExpo(span(t, 0.45, 1.7));
+  const lift = inOut(span(t, 3.0, 3.9));
+  const out = inCubic(span(t, 7.3, 8.2));
+  const brandOpacity = 1 - out;
+  year.style.opacity = yearIn * brandOpacity;
+  year.style.transform = `translateY(${(1 - yearIn) * 10}px)`;
+  mark.style.clipPath = `inset(-20% ${(1 - markIn) * 100}% -20% 0)`;
+  mark.style.filter = `blur(${(1 - markIn) * 10 + out * 8}px)`;
+  mark.style.transform = `translateY(${(1 - markIn) * 14}px)`;
+  mark.style.opacity = brandOpacity;
+  tagChars.forEach((c, i) => {
+    const k = outExpo(span(t, 1.15 + i * 0.03, 1.75 + i * 0.03));
+    c.style.opacity = k * brandOpacity;
+    c.style.transform = `translateY(${(1 - k) * 8}px)`;
+  });
+  // the brand rises from the centre to sit above the shelf at 55% size (scaled from the top edge:
+  // its centre lands at 360 × 0.55 − 80 ≈ 118)
+  brand.style.transform = `translateY(${lift * -80}px) scale(${1 - lift * 0.45})`;
+
+  // the tubes rise onto the floor one after another, float, then sink
+  packs.forEach((p, i) => {
+    const up = outBack(span(t, 3.35 + i * 0.16, 4.45 + i * 0.16));
+    const down = inCubic(span(t, 7.0 + i * 0.1, 7.75 + i * 0.1));
+    const bob = Math.sin((t - 4.5) * 1.4 + i * 1.3) * 4 * clamp(span(t, 4.4, 5.0) - span(t, 6.8, 7.2));
+    const y = (1 - up) * 420 + down * 420 + bob;
+    p.style.transform = `translateY(${y}px)`;
+    p.style.opacity = clamp(span(t, 3.35 + i * 0.16, 3.75 + i * 0.16)) * (1 - down);
+    // a glint of light crosses each glass once, staggered
+    const g = span(t, 5.0 + i * 0.22, 5.9 + i * 0.22);
+    glints[i].setAttribute('x', String(-80 + inOut(g) * 560));
+  });
+  const fl = outExpo(span(t, 3.4, 4.4)) * (1 - inCubic(span(t, 7.2, 8.0)));
+  floor.style.transform = `scaleX(${fl})`;
+  floor.style.opacity = fl;
+
+  // the concerns run along the bottom while the shelf is up
+  ticker.style.opacity = outExpo(span(t, 3.8, 4.6)) * (1 - inCubic(span(t, 7.4, 8.1)));
+  tickerRow.style.transform = `translateX(${-t * 46}px)`;
+};
+
+render(0);
+document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {})))).then(() => {
+  const img = new Image(); img.src = 'bg.jpg'; return img.decode();
+}).then(() => { window.ready = true; });
+</script>
+</body>
+</html>

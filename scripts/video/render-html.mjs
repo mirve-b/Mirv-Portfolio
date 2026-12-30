@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const [FF, PAGE, OUT, DUR, STILLS] = process.argv.slice(2);
-const W = 1440, H = 900, FPS = 30, PORT = +(process.env.CDP_PORT || 9337);
+const W = +(process.env.W || 1440), H = +(process.env.H || 900), FPS = 30, PORT = +(process.env.CDP_PORT || 9337);
 const prof = mkdtempSync(path.join(tmpdir(), 'render-html-'));
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${PORT}`,
   `--window-size=${W},${H}`, '--hide-scrollbars', '--force-device-scale-factor=1', '--force-color-profile=srgb', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });

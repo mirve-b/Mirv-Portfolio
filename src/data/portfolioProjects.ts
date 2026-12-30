@@ -186,6 +186,17 @@ export const PORTFOLIO_PROJECTS: PortfolioProjectMeta[] = [
     detailType: 'video-showcase',
   },
   {
+    id: 'dosis',
+    category: 'development',
+    title: 'DOSIS',
+    subtitle: 'Online dermatology clinic',
+    description:
+      'An online dermatology clinic. Patients see a dermatologist online, and if they need treatment it is prescribed, prepared with their name and dose, and delivered to their door. A calm, clinical identity with apothecary-style packs drawn entirely in code.',
+    detailType: 'dev-suite',
+    externalUrl: 'https://dosis-kappa.vercel.app/',
+    ctaLabel: 'DOSIS',
+  },
+  {
     id: 'mable',
     category: 'development',
     title: 'MABLE STUDIO',
