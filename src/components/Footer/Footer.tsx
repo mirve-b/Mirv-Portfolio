@@ -6,13 +6,11 @@ import { useReducedMotion } from '../../lib/useReducedMotion'
 import { ContactOverlay } from './ContactOverlay'
 import { SOCIAL_LINKS } from './constants'
 import styles from './Footer.module.css'
-import { scrollPageTo } from '../../lib/smoothScroll'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
 /** The sign-off: a hairline spec strip like the expertise pages', one line and one button (it slides
-    the contact sheet down over the page) and a quiet bottom bar
-    with the links. */
+    the contact sheet down over the page) and a quiet bottom bar: © and Instagram. */
 export function Footer({
   scrollPfpEnabled = true,
   scrollPfpKey = 'default',
@@ -32,6 +30,7 @@ export function Footer({
   ) : null
 
   const year = new Date().getFullYear()
+  const instagram = SOCIAL_LINKS.find((link) => link.id === 'instagram')!
 
   return (
     <footer ref={footerRef} className={styles.footer} aria-labelledby="footer-heading">
@@ -75,24 +74,12 @@ export function Footer({
         {/* Mobile: the mascot stands on this bar's top hairline, behind its black plate */}
         {isMobile && pfp ? <div className={styles.mobilePfpRail}>{pfp}</div> : null}
         <span>© {year} MIRVÉ</span>
-        <ul className={styles.links} aria-label="Elsewhere">
-          {SOCIAL_LINKS.map(({ id, label, href }) => (
-            <li key={id}>
-              <a href={href} target="_blank" rel="noopener noreferrer">
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          className={styles.toTop}
-          onClick={() => scrollPageTo(0, { immediate: reduced })}
-        >
-          Back to top ↑
-        </button>
+        <a className={styles.toTop} href={instagram.href} target="_blank" rel="noopener noreferrer">
+          Instagram ↗
+        </a>
       </div>
 
     </footer>
   )
 }
+
