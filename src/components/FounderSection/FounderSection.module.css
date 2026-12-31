@@ -414,6 +414,15 @@
   display: none;
 }
 
+/* the soft-focus strip sits level with the others here: its overhang read as a smudge
+   under the frosted navbar on phones */
+.section[data-still] .stripA {
+  height: auto;
+  margin-top: 0;
+  -webkit-mask: none;
+  mask: none;
+}
+
 /* phones: small text reads too thin on a phone screen, so it goes up a weight step
    (light 200/300 becomes 400, tiny 400 labels become 500, big light headings become 300) */
 @media (max-width: 834px) {
